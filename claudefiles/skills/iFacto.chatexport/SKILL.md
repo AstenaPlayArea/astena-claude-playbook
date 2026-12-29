@@ -92,7 +92,8 @@ make the devlead ask for the rest.
 - **Secrets are redacted automatically** (tokens, passwords, connection strings, URL
   credentials, SAS tokens, `Authorization` headers). If you still spot something sensitive
   in the summary, re-export with `--sanitize` and delete the first files **before** sharing.
-- **Only Claude Code sessions** from `~/.claude/projects/`. Other chat sources are out of
+- **Only Claude Code sessions** from `~/.claude/projects/` and, when that variable is set,
+  `$CLAUDE_CONFIG_DIR/projects/`. Other chat sources are out of
   scope — for presenting a chat to an audience, use the `chat-replayer` skill instead.
 
 ## What the diagnose report answers
