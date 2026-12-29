@@ -86,7 +86,7 @@ verification against code is not iFacto documentation.
 Before writing any documentation:
 1. Run `ms-dynamics-smb.al/al_symbolsearch` to enumerate existing objects
 2. Run `ms-dynamics-smb.al/al_getdiagnostics` to check build health
-3. Read actual implementation code with `read_file`, `grep_search`
+3. Read the actual implementation code: search the workspace for it, then open the files
 4. Verify ALL field names, captions, procedures, workflows, setup fields, page names
 5. For statements about **standard Business Central behaviour** that the documented feature relies on or changes (what the base app does before/after an event, which standard validation runs), follow the `iFacto.base-app-source` skill and cite the corpus (`w1-28`)
 6. **NEVER assume** — always verify against actual code
