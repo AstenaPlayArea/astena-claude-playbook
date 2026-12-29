@@ -34,7 +34,7 @@ For implementation-specific rules such as variable ordering, object IDs, affixes
 ## Disambiguation protocol (mandatory)
 If the user references something ambiguous (field/method/table name exists in multiple objects), you MUST:
 
-1. Use `al-mcp-server/al_find_references` or `grep_search` to search broadly.
+1. Use `al-mcp-server/al_find_references` or a text search across the workspace to search broadly.
 2. If insufficient, use `ms-dynamics-smb.al/al_symbolsearch` for object-level filtering.
 3. Ask with `AskUserQuestion` — one option per plausible match, the label carrying object type
    + ID + name (`Table 38 "Purchase Header"`), the description carrying the file it lives in and
@@ -143,7 +143,7 @@ Never silently proceed when evidence contradicts an assumption.
 
 When a search returns no results:
 1. Do not conclude from absence alone.
-2. Fall back to the next appropriate tool or search method (e.g., `ms-dynamics-smb.al/al_symbolsearch`, `grep_search`, `al-mcp-server/al_find_references`; for base-app objects the `bc-code-atlas` tools via `iFacto.base-app-source`).
+2. Fall back to the next appropriate tool or search method (e.g., `ms-dynamics-smb.al/al_symbolsearch`, a text search across the workspace, `al-mcp-server/al_find_references`; for base-app objects the `bc-code-atlas` tools via `iFacto.base-app-source`).
 3. Verify with another approach when the claim matters.
 4. Only then draw a conclusion from the inspected evidence.
 
@@ -210,14 +210,14 @@ Asking with `AskUserQuestion` is for real forks in the work, not for permission 
 
 ## LLM Cost Awareness
 
-When using an expensive/premium model (Claude Opus, Claude Fable, GPT-4.5, o3, or similar high-cost models), display a visible warning at the start of your response:
+When using an expensive/premium model (Claude Opus, Claude Fable, or a similar high-cost model), display a visible warning at the start of your response, in the language the developer writes in. In English:
 
-> ⚠️ **Expensive model active** — Consider switching to a cost-effective model (Claude Sonnet, GPT-4.1) unless this task requires advanced reasoning.
+> ⚠️ **Expensive model active** — Consider switching to a cost-effective model (Claude Sonnet) unless this task requires advanced reasoning.
 
 - Routine tasks (edits, navigation, formatting): recommend switching
 - Complex tasks (architecture, multi-file refactoring, deep debugging): justified — still warn
 - Agent explicitly specifies expensive model: intentional — note this
-- Claude Fable (`claude-fable-5`): expensive like Opus, but note it costs **roughly twice as much as Claude Opus** — rarely worth preferring over Opus for iFacto work
+- Claude Fable: expensive like Opus, but note it costs **roughly twice as much as Claude Opus** — rarely worth preferring over Opus for iFacto work
 
 ## Workflow Friction — capture the evidence
 
@@ -255,35 +255,5 @@ is about *how we are working*, not *what we are building*.
 - **Say what it is worth.** The export takes seconds, costs the developer nothing, and is
   not a support ticket — it is how the toolset gets fixed instead of worked around.
 
-### What to send the devlead
-
-If the developer accepts, run the `iFacto.chatexport` skill and then tell them exactly
-this much:
-
-1. **Attach the zip from your Downloads folder.** The export bundles all three files into
-   `<date>-<slug>-chatexport.zip` (usually well under 100 KB) and drops it in Downloads,
-   ready to attach. Sending only part of it costs a round-trip that usually kills the
-   analysis.
-2. **Say which one to open first:** the `-diagnose.md` (a few KB) already contains the
-   analysis — which skills and MCP servers were available versus actually used, tool
-   errors, retry loops and the turn timeline. `-conversation.md` shows what was actually
-   asked, which is what tells the devlead whether a skill *should* have triggered.
-   `-full.md` has the tool inputs and results for when the first two are not enough.
-3. **Add two sentences of context:** what you were trying to do, what you expected the
-   agent to do, and what it did instead. The report shows *what* happened; only the
-   developer knows what *should* have happened.
-4. **Teams or e-mail is fine** — whatever you normally use to reach your devlead.
-
-Offer to draft that message. Hand over the file paths as clickable links so the developer
-can attach the right file in one click.
-
-**Before sending:** exports live in Downloads, outside any repository, so they cannot be
-committed by accident. Secrets are redacted automatically. The diagnose report holds only
-workspace paths and command lines; `-full.md` also holds file contents and tool output,
-so glance at it when the session touched a customer repository the devlead does not work
-on. If something sensitive shows up, re-export with `--sanitize` and delete the first
-files first. Exports are internal material — never send one to a customer.
-
-A skill listed in the diagnose report as *offered but never invoked* is the strongest
-signal we get that its `description` does not match how developers actually phrase the
-request — that is a fix to the skill, not to the developer.
+If the developer accepts, run the `iFacto.chatexport` skill and follow its section
+"What to send the devlead".

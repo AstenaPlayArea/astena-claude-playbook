@@ -76,9 +76,26 @@ Say explicitly when `thinkingWithText` is `0`: the session stored only encrypted
 signatures, so the reasoning is not in the transcript. That is a property of the session,
 not a failure of the export.
 
-If the export is going to a devlead for workflow analysis, **send the zip** — all three
-files travel together in it. Name the diagnose report as the one to open first, but do not
-make the devlead ask for the rest.
+### 4. What to send the devlead
+
+When the export is going to a devlead for workflow analysis, tell the developer exactly this
+much:
+
+1. **Attach the zip from your Downloads folder.** All three files travel together in it.
+   Sending only part of it costs a round-trip that usually kills the analysis.
+2. **Say which one to open first:** the `-diagnose.md` already contains the analysis.
+   `-conversation.md` shows what was actually asked, which tells the devlead whether a skill
+   *should* have triggered. `-full.md` is for when the first two are not enough.
+3. **Add two sentences of context:** what you were trying to do, what you expected the agent
+   to do, and what it did instead. The report shows *what* happened; only the developer knows
+   what *should* have happened.
+4. **Teams or e-mail is fine**, whatever you normally use to reach your devlead.
+
+Offer to draft that message.
+
+**Before sending:** the diagnose report holds only workspace paths and command lines, but
+`-full.md` also holds file contents and tool output. Glance at it when the session touched a
+customer repository the devlead does not work on.
 
 ## Hard rules
 
@@ -92,7 +109,8 @@ make the devlead ask for the rest.
 - **Secrets are redacted automatically** (tokens, passwords, connection strings, URL
   credentials, SAS tokens, `Authorization` headers). If you still spot something sensitive
   in the summary, re-export with `--sanitize` and delete the first files **before** sharing.
-- **Only Claude Code sessions** from `~/.claude/projects/`. Other chat sources are out of
+- **Only Claude Code sessions** from `~/.claude/projects/` and, when that variable is set,
+  `$CLAUDE_CONFIG_DIR/projects/`. Other chat sources are out of
   scope — for presenting a chat to an audience, use the `chat-replayer` skill instead.
 
 ## What the diagnose report answers
@@ -110,7 +128,8 @@ This is the file an analysing agent should read first.
 | Tokens | Output, cumulative context and cache reads. |
 
 A skill listed under "offered but never invoked" is the strongest signal we have that its
-`description` does not match how developers actually phrase the request.
+`description` does not match how developers actually phrase the request. That is a fix to the
+skill, not to the developer.
 
 ## Limits
 

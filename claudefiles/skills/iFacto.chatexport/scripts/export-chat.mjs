@@ -3,7 +3,8 @@
 //
 // Part of the iFacto.chatexport skill. Zero dependencies, Node 18+.
 //
-// Reads  ~/.claude/projects/<cwd-slug>/<session-id>.jsonl
+// Reads  <config dir>/projects/<cwd-slug>/<session-id>.jsonl, where the config dir is
+//        $CLAUDE_CONFIG_DIR (when set) and ~/.claude; both are searched
 //        plus the sidecars Claude Code writes next to it:
 //          <session-id>/tool-results/<tool_use_id>.txt   (spilled large outputs)
 //          <session-id>/subagents/agent-<id>.jsonl|.meta.json
@@ -18,11 +19,11 @@
 //
 // Secrets are always redacted. --sanitize additionally redacts e-mail addresses.
 
-import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, realpathSync, statSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve, basename } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 /* ==================================================================== */
 /* CLI                                                                   */
@@ -115,12 +116,25 @@ Options
 /* Session discovery                                                     */
 /* ==================================================================== */
 
-export const DEFAULT_PROJECTS_ROOT = join(homedir(), '.claude', 'projects');
+const realPath = (p) => { try { return realpathSync(p); } catch { return resolve(p); } };
+
+/** The same folder once, also when it is reached through a symlink. */
+const uniquePaths = (paths) => [...new Map(paths.map((p) => [realPath(p), p])).values()];
+
+/**
+ * Where Claude Code keeps transcripts: $CLAUDE_CONFIG_DIR/projects when a launcher sets that
+ * variable, and ~/.claude/projects. Both, because a developer can work with and without it.
+ */
+export function projectsRoots({ env = process.env, home = homedir() } = {}) {
+    return uniquePaths([env.CLAUDE_CONFIG_DIR, join(home, '.claude')]
+        .filter(Boolean)
+        .map((dir) => join(dir, 'projects')));
+}
 
 /** Claude Code's own project-dir scheme: every non-alphanumeric becomes '-'. */
 export const slugifyPath = (p) => p.replace(/[^a-zA-Z0-9]/g, '-');
 
-export function projectDirFor(cwdPath, projectsRoot = DEFAULT_PROJECTS_ROOT) {
+export function projectDirFor(cwdPath, projectsRoot) {
     const abs = resolve(cwdPath);
     const candidates = [slugifyPath(abs), slugifyPath(abs.replace(/\/$/, ''))];
     for (const candidate of candidates) {
@@ -1263,21 +1277,18 @@ export function main(argv = process.argv.slice(2)) {
     if (cfg.help) { process.stdout.write(`${HELP}\n`); return 0; }
 
     /* ---- find candidate sessions ---- */
-    let files = [];
-    if (cfg.allProjects) {
-        for (const name of readdirSync(DEFAULT_PROJECTS_ROOT)) {
-            files.push(...listSessionFiles(join(DEFAULT_PROJECTS_ROOT, name)));
-        }
-        files.sort((a, b) => b.mtime - a.mtime);
-    } else {
-        const dir = projectDirFor(cfg.project);
-        if (!dir) {
-            log(`No transcript directory for ${cfg.project}. Try --all-projects.`);
-            return 2;
-        }
-        files = listSessionFiles(dir);
+    const roots = projectsRoots();
+    const dirs = cfg.allProjects
+        ? roots.filter((root) => existsSync(root)).flatMap((root) => readdirSync(root)
+            .map((name) => join(root, name))
+            .filter((path) => statSync(path, { throwIfNoEntry: false })?.isDirectory()))
+        : roots.map((root) => projectDirFor(cfg.project, root)).filter(Boolean);
+    if (!dirs.length && !cfg.allProjects) {
+        log(`No transcript directory for ${cfg.project} in ${roots.join(' or ')}. Try --all-projects.`);
+        return 2;
     }
-    if (!files.length) { log('No sessions found.'); return 2; }
+    const files = uniquePaths(dirs).flatMap(listSessionFiles).sort((a, b) => b.mtime - a.mtime);
+    if (!files.length) { log(`No sessions found in ${roots.join(' or ')}.`); return 2; }
 
     /* ---- --list ---- */
     if (cfg.list) {
@@ -1389,7 +1400,10 @@ export function main(argv = process.argv.slice(2)) {
     return 0;
 }
 
-/* Run only when invoked directly, so tests can import the functions above. */
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/* Run only when invoked directly, so tests can import the functions above. Node resolves symlinks
+   in import.meta.url but not in argv[1], and Windows may differ in drive-letter case: compare real
+   paths, or the script silently does nothing. */
+const samePath = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+if (process.argv[1] && samePath(realPath(process.argv[1]), realPath(fileURLToPath(import.meta.url)))) {
     process.exit(main());
 }
