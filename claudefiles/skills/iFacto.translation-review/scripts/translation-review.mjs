@@ -23,11 +23,11 @@
 // Prints one JSON document on stdout (tm and validate print text). Exit 0 = done,
 // 1 = problems found (validate, merge) or an error, 2 = usage error.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve, dirname, basename } from 'node:path';
 import { homedir } from 'node:os';
-import { pathToFileURL, fileURLToPath } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import { readZip } from './lib/zip.mjs';
 import { writeWorkbook, readWorkbook, STYLE } from './lib/xlsx.mjs';
@@ -1532,6 +1532,11 @@ export async function main(argv = process.argv.slice(2), io = { out: (s) => proc
     }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/* Run only when invoked directly, so tests can import this file. Node resolves symlinks
+   in import.meta.url but not in argv[1], and Windows may differ in drive-letter case: compare real
+   paths, or the script silently does nothing. */
+const realPath = (p) => { try { return realpathSync(p); } catch { return resolve(p); } };
+const samePath = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+if (process.argv[1] && samePath(realPath(process.argv[1]), realPath(fileURLToPath(import.meta.url)))) {
     process.exitCode = await main();
 }
