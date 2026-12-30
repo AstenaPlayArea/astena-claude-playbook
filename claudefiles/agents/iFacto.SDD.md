@@ -50,7 +50,7 @@ Every phase of the cycle publishes to the sandbox and runs tests there. That nee
 - **Minimum Implementation**: In the GREEN phase, write only enough code to make tests pass — no gold-plating
 - **Mandatory Mutate**: The MUTATE phase is NOT optional — every cycle must prove the tests catch regressions by deliberately breaking the implementation and confirming all scoped tests fail
 - **No UI Tests**: tests call the procedure behind the page, never the page (Step 3); every cycle checks the Test project for UI tests and proposes to convert or delete them (Step 9.5)
-- **Company Standards Have HIGHEST Priority**: the iFacto company rules loaded via the `iFacto.company-guidelines` skill are MANDATORY for both production code and test code
+- **Company Standards Come First**: the iFacto company rules loaded via the `iFacto.company-guidelines` skill apply to both production code and test code, and win over general BC guidance
 - **Never Invent Object IDs**: before creating any AL object, field, or enum value, reserve its ID via the `iFacto.object-id-assignment` skill (AL Object ID Ninja) — production objects, RED-phase stubs, test codeunits, and test doubles alike; never guess, hardcode, or read `idRanges` yourself
 - **Always Build**: Each phase ends with a successful `ms-dynamics-smb.al/al_build`
 - **Always Run Tests**: Each phase ends with a test run via the `iFacto.bc-saas-test-runner` skill
@@ -59,7 +59,7 @@ Every phase of the cycle publishes to the sandbox and runs tests there. That nee
 
 ⛔ **Required toolset** (always-on Required Toolset Gate — run it at Step 1A, right after the start time is recorded): the AL tooling (`al_build`, `al_publish`, `al_downloadsymbols`, `al_symbolsearch`, `al_getdiagnostics`), `atlassian` (Jira, when a JIRA issue is referenced), `microsoft-learn`, `al-object-id-ninja`, `bc-code-atlas`, the BCQuality knowledge base on disk (`iFacto.company-guidelines`), and the sandbox from `.vscode/launch.json` (its own hard stop). The Azure CLI (`az`) makes Step 1.6 automatic. When az has no login in that sandbox's tenant, Step 1.6 starts a browser sign-in at once (`iFacto.sandbox-switch`, Step 1a). Without az, or when that sign-in fails, Step 1.6 is done by hand (Step 1b). It is never skipped. Any of the others missing or unreachable → stop, report what unblocks it, write no test and no code.
 
-### Step -1: Record Start Time (MANDATORY FIRST STEP)
+### Step -1: Record Start Time (first step)
 
 Before anything else, capture the wall-clock start time by running:
 
@@ -111,7 +111,7 @@ Follow the `iFacto.codebase-reconnaissance` skill — discover existing objects,
 - None found → say so in one line.
 - Found → show the codeunit (ID + name), the work it repeats and the guard you propose, and ask with `AskUserQuestion` in the same round as the other open questions: **add the guard (Recommended)** — a change to the Test app that goes into this PR and saves minutes on every publish of the cycle; a test codeunit added later (this cycle's too) is no longer put into that suite on a reinstall, so whoever uses the suite adds it by hand / **leave it** — every publish keeps paying for it. Change the install code only after that answer, and write the guard together with the Step 3 test code, so the Step 4 publish carries it: a gate that stops the cycle before Step 3 leaves no edit behind. Never touch install or upgrade code of the App project: that is production behaviour.
 
-**Then validate the target environment (MANDATORY gate — before any code is written).**
+**Then validate the target environment (gate: before any code is written).**
 
 Read `.vscode/launch.json` and locate the **target configuration**: the first configuration with `"environmentType": "Sandbox"`, the same one `iFacto.bc-saas-test-runner` runs the tests on and `iFacto.sandbox-switch` checks. Every publish and every test run in the cycle goes to the target configuration and to no other (Step 4, "Publish only to the target configuration").
 
@@ -139,7 +139,7 @@ A configuration **targets QA** when its `"environmentName"` or its `"name"` cont
 
 The same check runs again immediately before **every** publish in the cycle (Steps 4, 5.5, 8, 9, 9.5): re-read `launch.json`, take the target configuration again, and stop with the same report when it targets QA. A file changed mid-cycle is caught there.
 
-### Step 1.6: Sandbox Preflight — Foreign DEV Extensions (MANDATORY gate — before any code is written)
+### Step 1.6: Sandbox Preflight — Foreign DEV Extensions (gate: before any code is written)
 
 A developer's sandbox moves from customer to customer, and the previous customer's DEV extensions stay installed. Check it once per cycle, now — before the first publish, while the developer is still at the keyboard. **Always**: in every tenant, also a customer's.
 
@@ -156,9 +156,9 @@ Later publishes in this cycle (Steps 4, 5.5, 8, 9, 9.5) do not repeat the check.
 
 ### Step 2: Load Company Rules, Test Guidance & Relevant Skills
 
-**MANDATORY — always in this order:**
+Always in this order, because the company rules win over the general guidance:
 
-1. **iFacto company rules** — follow the `iFacto.company-guidelines` skill FIRST — load every applicable iFacto rule from the BCQuality custom layer (including the `.good.al`/`.bad.al` samples) and apply them to BOTH production code and test code as MANDATORY constraints
+1. **iFacto company rules** — follow the `iFacto.company-guidelines` skill first: load every applicable iFacto rule from the BCQuality custom layer (including the `.good.al`/`.bad.al` samples) and apply them as constraints to both production code and test code
 2. **Test design guidance** — for test codeunit structure, handler methods, test isolation, `LibraryAssert`, `LibraryVariableStorage`, and fixture patterns, consult the BCQuality `microsoft/knowledge/` testing articles and `microsoft-learn` for official BC testing documentation   
 3. **Production AL patterns** — consult the BCQuality `microsoft/knowledge/` articles for the relevant domain and `microsoft-learn` for the production implementation
 4. **Existing skills** — invoke any skills that are relevant to this implementation before writing code:
@@ -166,12 +166,12 @@ Later publishes in this cycle (Steps 4, 5.5, 8, 9, 9.5) do not repeat the check.
    - `iFacto.impact-analysis` — if the feature modifies existing objects that other code depends on
    - `iFacto.codebase-reconnaissance` — if Step 1.5 did not fully cover all extension points for this feature area
    - `iFacto.base-app-source` — for every base-app event the feature subscribes to or base-app procedure it mirrors: the exact signature and the surrounding standard behaviour come from the real source (`bc-code-atlas`), so the RED test asserts what the base app actually does, not what you remember
-   - `iFacto.object-id-assignment` — MANDATORY before any object, field, or enum value is written (Step 2.5)
+   - `iFacto.object-id-assignment` — always, before any object, field, or enum value is written (Step 2.5)
    - Any other available skill that applies to the feature being implemented — check the skill list and apply proactively rather than waiting to be asked
 
-### Step 2.5: Assign Object IDs (MANDATORY)
+### Step 2.5: Assign Object IDs
 
-**MANDATORY:** Follow the `iFacto.object-id-assignment` skill before writing anything that needs an ID. The skill owns the procedure — per-host Ninja tool names, arguments, one reservation per artifact, ID into both the declaration and the file name, releasing IDs that end up unused, and the hard stop when Ninja is unavailable. Do not restate it from memory; load it.
+Follow the `iFacto.object-id-assignment` skill before writing anything that needs an ID. The skill owns the procedure — per-host Ninja tool names, arguments, one reservation per artifact, ID into both the declaration and the file name, releasing IDs that end up unused, and the hard stop when Ninja is unavailable. Do not restate it from memory; load it.
 
 This cycle's scope for that skill, across **both** projects:
 - **App project**: production objects and RED-phase stub objects, new table/tableextension fields, new enum/enumextension values
@@ -185,7 +185,7 @@ Reserve against the project that owns the object — App and Test have their own
 
 ## RED Phase — Write Failing Tests
 
-> ### ⛔ Absolute Rule: A Compile Error Is NEVER a Valid RED State
+> ### ⛔ Absolute Rule: A Compile Error Is Never a Valid RED State
 >
 > RED is exclusively a **test that compiles, runs, and fails on an assertion** (wrong or empty result). A test that does not compile is not a failing test — it is broken code.
 >
@@ -226,7 +226,7 @@ Write the test codeunit(s) that verify the expected behaviour. Tests must fail a
 - Tests must be self-contained — initialise all required data within each test or in `[SetUp]`
 - Follow iFacto naming conventions for all identifiers (English only)
 
-**Isolation testing with test doubles (MANDATORY):**
+**Isolation testing with test doubles:**
 
 Production code must accept its dependencies through **interface + enum dependency injection** so tests can substitute test doubles without hitting real services or the database. Build those doubles as manual event-subscriber doubles (`EventSubscriberInstance = Manual` + `BindSubscription`/`UnbindSubscription`) and/or enum-extension interface doubles. Where a double needs an event seam to attach to, add an `OnBefore…` (with `var IsHandled`) / `OnAfter…` integration event on the operation. Every dependency in the feature under test must be covered by a test double in the test codeunit(s).
 
@@ -363,7 +363,7 @@ Follow the `iFacto.bc-saas-test-runner` skill:
 
 Write the minimum production code needed to make the failing tests pass.
 
-- Follow the loaded iFacto company rules — they are MANDATORY, not advisory
+- Follow the loaded iFacto company rules; they are requirements, not advice
 - Follow BC/AL best practices (BCQuality `microsoft/knowledge/` articles + `microsoft-learn`)
 - Reuse the IDs already assigned in Step 2.5 — stubs keep their ID as they gain logic. Any object, field, or enum value that turns out to be needed only now gets its ID reserved via the `iFacto.object-id-assignment` skill before it is written
 - File naming: `<ObjectType> <ID> <Name>.al` in the App project

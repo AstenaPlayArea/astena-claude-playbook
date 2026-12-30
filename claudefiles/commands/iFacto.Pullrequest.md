@@ -8,8 +8,8 @@ description: "Apply all steps to create a pull request for your new developments
 
 Creates comprehensive pull request documentation with 5 mandatory sections.
 
-## Step 1: JIRA Validation (MANDATORY FIRST)
-1. Validate JIRA issue key is provided — **STOP and ask if missing** (NEVER fabricate)
+## Step 1: JIRA Validation (first)
+1. Validate JIRA issue key is provided — **STOP and ask if missing**, never make one up
 2. Retrieve issue via `getJiraIssue` (`atlassian` server, `cloudId: ifacto.atlassian.net`, `issueIdOrKey: {KEY}`, `view: evidence`)
 3. Extract: summary, description, acceptance criteria
 4. Compare PR changes to requirements: ✅ met / ⚠️ partial / ❌ not met / 🔍 scope creep
@@ -22,7 +22,7 @@ Creates comprehensive pull request documentation with 5 mandatory sections.
 - Detect uncommitted changes + branch-specific commits (since branch created from main/master) — **these are the only files in scope**
 - Run `ms-dynamics-smb.al/al_symbolsearch` scoped to the changed files only to build an accurate object inventory
 - Follow the `iFacto.al-build-validation` skill (diagnostics-only) to capture build status
-- If NO test files found: flag as missing automated tests — **NEVER fabricate test content**
+- If no test files are found: flag as missing automated tests, and never make up test content
 
 ## Step 4: Automated Test Run (MANDATORY GATE — SaaS sandbox)
 
@@ -215,7 +215,7 @@ The attestation text from Step 6 — or the not-applicable line of 6.0 — is th
 ## Step 8: Create PR via Azure REST API
 **NEVER use `az repos pr create`** — use REST API via `az rest`.
 
-### Encoding Rules (CRITICAL — prevents corruption of emojis and special chars)
+### Encoding Rules (they prevent corruption of emojis and special characters)
 
 **Windows (PowerShell):**
 1. Build a hashtable with `title`, `description`, `sourceRefName`, `targetRefName`
@@ -255,7 +255,7 @@ If JIRA was validated:
 
 No Jira (e.g. tooling repositories): the attestation lives in the PR description only.
 
-## Step 10: Approval and Merge Boundaries (MANDATORY)
+## Step 10: Approval and Merge Boundaries
 
 Creating the PR is where your authority ends. Approval is a **second pair of eyes** — a control you are not part of.
 
