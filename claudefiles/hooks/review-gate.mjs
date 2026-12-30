@@ -184,21 +184,47 @@ export const invokes = (call, pass) =>
 
 const SUPER_SKILL = join('microsoft', 'skills', 'review', 'al-code-review.md');
 
-/** Same search order as the iFacto.company-guidelines skill; newest plugin version first. */
+/**
+ * Same search order as the iFacto.company-guidelines skill. Launchers such as Dozer keep their
+ * plugins under their own CLAUDE_CONFIG_DIR, so that folder comes before ~/.claude.
+ */
 function bcqualityRoots(env, home) {
     const roots = [];
     if (env.BCQUALITY_ROOT) { roots.push(env.BCQUALITY_ROOT); }
-    const cache = join(home, '.claude', 'plugins', 'cache');
-    if (existsSync(cache)) {
-        for (const marketplace of safeList(cache)) {
-            const pluginDir = join(cache, marketplace, 'bcquality');
-            const versions = safeList(pluginDir).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
-            for (const version of versions) { roots.push(join(pluginDir, version)); }
-        }
+    for (const config of [env.CLAUDE_CONFIG_DIR, join(home, '.claude')].filter(Boolean)) {
+        roots.push(...pluginRoots(join(config, 'plugins')));
     }
     const clone = join(home, '.ifacto-playbook', 'bcquality');
     for (const profile of safeList(clone)) { roots.push(join(clone, profile)); }
     return roots;
+}
+
+/**
+ * The installed version first, as recorded in installed_plugins.json: a version can be a commit
+ * id, so the folder names in the cache say nothing about which one is current. The cache, sorted
+ * by name, is only the fallback.
+ */
+function pluginRoots(plugins) {
+    const roots = installedRoots(join(plugins, 'installed_plugins.json'));
+    const cache = join(plugins, 'cache');
+    for (const marketplace of safeList(cache)) {
+        const pluginDir = join(cache, marketplace, 'bcquality');
+        const versions = safeList(pluginDir).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+        for (const version of versions) { roots.push(join(pluginDir, version)); }
+    }
+    return roots;
+}
+
+function installedRoots(file) {
+    try {
+        const { plugins } = JSON.parse(readFileSync(file, 'utf8'));
+        return Object.entries(plugins)
+            .filter(([id]) => id.startsWith('bcquality@'))
+            .flatMap(([, installs]) => installs)
+            .sort((a, b) => String(b.lastUpdated ?? '').localeCompare(String(a.lastUpdated ?? '')))
+            .map((install) => install.installPath)
+            .filter(Boolean);
+    } catch { return []; }
 }
 
 const safeList = (dir) => { try { return readdirSync(dir); } catch { return []; } };
