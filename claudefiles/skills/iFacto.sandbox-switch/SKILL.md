@@ -1,6 +1,10 @@
 ---
 name: iFacto.sandbox-switch
 description: 'Check the BC SaaS sandbox from launch.json for DEV extensions (published from VS Code) that do not belong to the current workspace — the app and test app of the previous customer left behind — and uninstall them only after the developer agrees. Use from iFacto.SDD Step 1.6 before the first publish, or when: "which dev extensions are in my sandbox", "clean my sandbox", "switch my sandbox to customer X", "welke dev extensies staan er nog", "a publish fails on object IDs another extension owns". DEV extensions only; PTEs and Global apps are never touched.'
+allowed-tools:
+  - Bash(node "${CLAUDE_SKILL_DIR}/scripts/dev-apps.mjs" check:*)
+  - Bash(node "${CLAUDE_SKILL_DIR}/scripts/dev-apps.mjs" compare:*)
+  - Bash(node "${CLAUDE_SKILL_DIR}/scripts/dev-apps.mjs" login:*)
 ---
 
 # iFacto.sandbox-switch — only this workspace's DEV extensions in the sandbox
@@ -21,10 +25,14 @@ never reported and never touched.
 
 ## Procedure
 
+The script paths below are absolute: Claude Code fills in this skill's own folder, whether the
+skill comes from the `ifacto` plugin or from a copy in `~/.claude/skills`. A path that still starts
+with a dollar sign was not filled in: use the folder this file is in.
+
 ### 1. Check
 
 ```bash
-node ~/.claude/skills/iFacto.sandbox-switch/scripts/dev-apps.mjs check --project <App folder> --project <Test folder>
+node "${CLAUDE_SKILL_DIR}/scripts/dev-apps.mjs" check --project <App folder> --project <Test folder>
 ```
 
 Pass every AL project of the workspace — each folder that holds an `app.json` (`App/` and
@@ -52,7 +60,7 @@ ask whether to sign in, and do not send the developer to a terminal for `az logi
 sign-in yourself, right away.
 
 ```bash
-node ~/.claude/skills/iFacto.sandbox-switch/scripts/dev-apps.mjs login --project <App folder> --project <Test folder>
+node "${CLAUDE_SKILL_DIR}/scripts/dev-apps.mjs" login --project <App folder> --project <Test folder>
 ```
 
 `login` runs a browser sign-in to the launch.json tenant: az opens the browser (on Windows the
@@ -114,7 +122,7 @@ Business Central; the script still compares on app id.
 2. Save the paste unchanged to a file in your scratchpad and compare it:
 
    ```bash
-   node ~/.claude/skills/iFacto.sandbox-switch/scripts/dev-apps.mjs compare --project <App folder> --project <Test folder> --list <file>
+   node "${CLAUDE_SKILL_DIR}/scripts/dev-apps.mjs" compare --project <App folder> --project <Test folder> --list <file>
    ```
 
    Same `clean` / `foreign` result as `check`, marked `"source": "pasted"`. Exit 2 means the
@@ -148,7 +156,7 @@ one question, the foreign apps listed in the question text (name, version, app i
 ### 3. Uninstall
 
 ```bash
-node ~/.claude/skills/iFacto.sandbox-switch/scripts/dev-apps.mjs uninstall --project <App folder> --project <Test folder> --ids <appId>,<appId> [--delete-data]
+node "${CLAUDE_SKILL_DIR}/scripts/dev-apps.mjs" uninstall --project <App folder> --project <Test folder> --ids <appId>,<appId> [--delete-data]
 ```
 
 Pass exactly the `foreign[]` ids the developer agreed to; add `--delete-data` only for the

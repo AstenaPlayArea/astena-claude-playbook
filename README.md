@@ -5,7 +5,7 @@ Microsoft Dynamics 365 Business Central (AL) development.
 
 **Generated — do not edit, pull requests are not accepted.** This repository is a published copy
 of iFacto's internal playbook repository and is overwritten on every release.
-Source commit: `87b6e8d630e13bbc0222ea3158a4895f2170e166`.
+Source commit: `542be1b770415767501f6648da1607a5e4037f66`.
 
 ## Install
 
