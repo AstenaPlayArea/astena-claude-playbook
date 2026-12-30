@@ -101,7 +101,7 @@ UI tests make the test stage of the build slow. Skip this step only when the wor
 5. **Carry out the choice** — delete a **Delete** test and every handler procedure nothing uses any more (a test codeunit left without tests is deleted and its ID released via `iFacto.object-id-assignment`); write each **Convert** test (a new object gets its ID via `iFacto.object-id-assignment`); add `// UI test kept: <reason>` above each **Keep** test. Then Step 4 again: the build must be clean.
 
 ### Step 5: Hand Off to Code Review
-After successful build, hand off to `iFacto.CodeReviewer` for validation. When this run touched test code or found UI tests, the hand-off carries two lines:
+After successful build, hand off to `iFacto.CodeReviewer` for validation. **Running as a subagent:** agents never nest, so do not start it; end your report with `Code review: not run yet, the caller starts iFacto.CodeReviewer next`. When this run touched test code or found UI tests, the hand-off carries two lines:
 - `UI tests: <c> converted (built, not run — on a SaaS sandbox /iFacto.Pullrequest Step 4 runs them; on OnPrem nothing does, so the developer runs them before the PR), <d> deleted, <k> kept, <l> left`
 - `Manual checks: <criteria only observable on the page, for the functional test of /iFacto.Pullrequest> | none`
 
@@ -146,4 +146,4 @@ When renaming, moving, or modifying shared objects:
 
 ## Related agents
 
-This agent coordinates with: `iFacto.CodeReviewer`. Claude Code has no native handoff — recommend the user run the relevant agent, or delegate `iFacto.CodeReviewer` with the `Agent` tool.
+This agent coordinates with: `iFacto.CodeReviewer`. Claude Code has no native handoff — recommend the user run the relevant agent, or, in the developer's session only, delegate `iFacto.CodeReviewer` with the `Agent` tool. As a subagent, name the agent in your report instead: agents never nest.

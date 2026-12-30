@@ -6,7 +6,7 @@ description: 'Look up how the Microsoft Business Central base application actual
 # Base-Application Source Lookup (via BC Code Atlas)
 
 Claims about what the **Microsoft base application** does are verified in its **real source**,
-not reconstructed from memory. Symbols (`al_symbolsearch`, `al_find_references`) tell you that
+not reconstructed from memory. Symbols (`al_symbolsearch`) tell you that
 an object, procedure or event *exists* and how it is declared; they do not show the body, the
 base-app callers, or the other subscribers. The atlas does.
 
@@ -31,7 +31,7 @@ reference, in three layers:
 
 **Out of scope:** the workspace's own objects, iFacto apps, DistriApps, and third-party
 dependencies. Those stay with `ms-dynamics-smb.al/al_symbolsearch`,
-`al-mcp-server/al_find_references` and the `iFacto.codebase-reconnaissance` /
+a text search across the workspace and the `iFacto.codebase-reconnaissance` /
 `iFacto.impact-analysis` skills. DistriApps behaviour comes from `iFacto.DistriQuestions`.
 
 ## Reaching the atlas - three access paths

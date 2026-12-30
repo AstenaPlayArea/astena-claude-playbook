@@ -34,7 +34,7 @@ For implementation-specific rules such as variable ordering, object IDs, affixes
 ## Disambiguation protocol (mandatory)
 If the user references something ambiguous (field/method/table name exists in multiple objects), you MUST:
 
-1. Use `al-mcp-server/al_find_references` or a text search across the workspace to search broadly.
+1. Search broadly: a text search on the name across every AL project in the workspace.
 2. If insufficient, use `ms-dynamics-smb.al/al_symbolsearch` for object-level filtering.
 3. Ask with `AskUserQuestion` — one option per plausible match, the label carrying object type
    + ID + name (`Table 38 "Purchase Header"`), the description carrying the file it lives in and
@@ -59,7 +59,7 @@ For complex AL tasks, use the appropriate **iFacto agent** instead of the defaul
 - **iFacto.SDD is the session agent, never a subagent.** Its cycle publishes to the sandbox and runs tests there in every phase, which needs the developer in the loop (authentication, approvals, hard stops); a subagent has no such channel, so it can neither publish nor run tests. The SDD agent must run IN the developer's own session. Nothing else counts.
   - A request such as "use SDD", "gebruik de SDD", "do this TDD", "implement with tests" or "Red-Green-Mutate" is **not** a natural-language instruction to delegate. Do NOT interpret it that way. Do NOT call the `Agent` tool with `iFacto.SDD`, do NOT `@`-mention it, do NOT improvise the cycle from memory, and do NOT fall back to `iFacto.ALCoder`.
   - Start the SDD agent in this session with the **`/iFacto.SDD`** command instead, the developer's request as its argument. Claude Code: invoke it yourself (the `iFacto.SDD` skill) — the command loads the agent definition into this session, so this session becomes iFacto.SDD. Copilot: tell the developer to run `/iFacto.SDD <request>` (the prompt opens the iFacto.SDD agent) or to pick **iFacto.SDD** in the agent picker. A dedicated session via `claude --agent iFacto.SDD` is the equivalent alternative.
-- **Never nest one agent inside another.** An iFacto agent must not spawn another iFacto agent; the session that talks to the developer stays in charge of the sequence.
+- **Never nest one agent inside another.** An iFacto agent that runs as a subagent must not start another iFacto agent, also when its own definition says to delegate or hand off: it ends its run and names in its report which agent comes next, with what input. The session that talks to the developer stays in charge of the sequence and starts that agent next, so `iFacto.CodeReviewer` always follows `iFacto.ALCoder`. Such a handover is not a skipped step. An agent loaded into the session itself (`/iFacto.SolutionDesigner`, `/iFacto.SDD`) is that session: when it starts another iFacto agent with the `Agent` tool, nothing is nested.
 - **A subagent has no channel back to the developer.** Any rule in an agent that says "stop and wait for confirmation" means, when that agent runs as a subagent: end the run and report to the caller. The caller relays it to the developer and restarts the agent with the answer. Never wait silently and never invent the answer. Do not call `AskUserQuestion` either — a subagent's question reaches nobody.
 - **A report that admits a skipped mandatory step is not a result.** When a subagent's report says a mandatory pass was partial, skipped or replaced by something else (for `iFacto.CodeReviewer`: the rulebook, the BCQuality `al-code-review` dispatch, the `iFacto.al-security-review` skill), treat the run as failed: relaunch the agent with the missing pass as its instruction before using anything else from the report. Never relay such a report as done, never note "rerun later", and never let it set the recommendation.
 
@@ -143,7 +143,7 @@ Never silently proceed when evidence contradicts an assumption.
 
 When a search returns no results:
 1. Do not conclude from absence alone.
-2. Fall back to the next appropriate tool or search method (e.g., `ms-dynamics-smb.al/al_symbolsearch`, a text search across the workspace, `al-mcp-server/al_find_references`; for base-app objects the `bc-code-atlas` tools via `iFacto.base-app-source`).
+2. Fall back to the next appropriate tool or search method (e.g., `ms-dynamics-smb.al/al_symbolsearch`, a text search across the workspace; for base-app objects the `bc-code-atlas` tools via `iFacto.base-app-source`).
 3. Verify with another approach when the claim matters.
 4. Only then draw a conclusion from the inspected evidence.
 

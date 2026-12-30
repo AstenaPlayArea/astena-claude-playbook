@@ -7,10 +7,10 @@ description: 'Analyze what breaks if an object, field, or procedure changes. Use
 
 Structured procedure to answer: "What breaks if I change this?"
 
-**Requires** (always-on Required Toolset Gate, checked at Step 1): a find-references tool
-(`al-mcp-server/al_find_references` in Copilot, the AL MCP equivalent in Claude Code), the AL
-symbol tools, and — when a base-app procedure or event is involved — `bc-code-atlas`. ⛔ Absent or
-unreachable → stop and report what unblocks it; a risk rating without the references is a guess.
+**Requires** (always-on Required Toolset Gate, checked at Step 1): the AL symbol
+tools (`al_symbolsearch`), a text search over the workspace, and — when a base-app procedure or
+event is involved — `bc-code-atlas`. ⛔ Absent or unreachable → stop and report what unblocks it;
+a risk rating without the references is a guess.
 
 ## When to Use
 
@@ -30,10 +30,15 @@ Provide one or more of:
 
 ### Step 1: Find Direct References
 
-```
-Run: al-mcp-server/al_find_references
-Target: the object/field/procedure being changed
-```
+1. `al_symbolsearch` → confirm the target: object type, name and, for a field or procedure, its
+   parent object.
+2. Text search on the name over the `*.al` files of **every** AL project in the workspace, test
+   apps included, with and without quotes.
+3. Read each hit. A field or procedure with the same name on another object is not a consumer.
+
+The text search is the reference search, in every host. No AL tool replaces it: `al_symbolrelations`
+is listed by `almcp` but fails on every call (AL 18.1 and the 30.0 beta, tested 2026-12-30), and an
+empty answer from any references tool proves nothing until the text search is empty as well.
 
 Record all direct consumers:
 - Table extensions referencing the table
@@ -67,8 +72,8 @@ Check: would the proposed change introduce errors in these files?
 
 Search for test codeunits that reference the target:
 ```
-Run: al-mcp-server/al_find_references
-Target: same object, filtered to Test* files
+Run: the text search of Step 1
+Scope: the test apps (codeunits with Subtype = Test)
 ```
 
 Or:
@@ -107,7 +112,8 @@ Flag: objects with zero test coverage that will be affected.
 
 ## The Base-App Side
 
-`al_find_references` covers the workspace and its dependency symbols. When the change touches
+The text search covers the source in the workspace. It does not see inside compiled dependencies
+(`.app`) or apps outside the workspace: name those as not checked. When the change touches
 a **base-application** procedure or event (a subscriber you add, remove or reorder; a base-app
 procedure your code mirrors or calls), follow the `iFacto.base-app-source` skill for the other
 half of the picture:
