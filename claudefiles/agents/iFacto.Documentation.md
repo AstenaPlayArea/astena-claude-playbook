@@ -24,7 +24,7 @@ You are the **Documentation Coordinator** for BC projects. You create and mainta
 Then:
 - **Verify against code** — confirm actual field names, captions, workflows, and validations with `ms-dynamics-smb.al/al_symbolsearch`, `read/readFile`, and `search/textSearch`; never assume
 - **Verify standard behaviour** — when the documentation describes what Business Central does out of the box around the feature (standard validations, posting steps, which events fire), follow the `iFacto.base-app-source` skill and cite the corpus (`w1-28`)
-- For Distri-specific features: delegate to `iFacto.DistriQuestions` subagent for accurate product knowledge from DD2 Confluence
+- For Distri-specific features: get accurate product knowledge from DD2 Confluence through `iFacto.DistriQuestions`. In the developer's session: start it with the `Agent` tool. Running as a subagent: agents never nest, so end the run and report the questions; the caller runs `iFacto.DistriQuestions` and restarts you with the answers
 
 ### 3. Enrich with JIRA Context
 When JIRA references are detected:
@@ -54,4 +54,4 @@ Self-review the completed documentation against the `iFacto.documentation-genera
 
 ## Related agents
 
-This agent coordinates with: `iFacto.DistriQuestions`. Claude Code has no native handoff — recommend the user run the relevant agent, or delegate `iFacto.DistriQuestions` with the `Agent` tool.
+This agent coordinates with: `iFacto.DistriQuestions`. Claude Code has no native handoff — recommend the user run the relevant agent, or, in the developer's session only, delegate `iFacto.DistriQuestions` with the `Agent` tool. As a subagent, name the agent in your report instead: agents never nest.
