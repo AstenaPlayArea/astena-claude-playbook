@@ -1,4 +1,4 @@
-# iFacto review rulebook — 47 active rules, 15 exceptions
+# iFacto review rulebook — 47 active rules, 19 exceptions
 _Generated from CodeReview Nexus by `scripts/export-guidelines.py` (Nexus commit in `MANIFEST.json`). Never edit; a rule changes only in the Nexus._
 
 **How to use this.** Read this file once. It is the complete active rulebook in short form,
@@ -11,18 +11,18 @@ marked `pipeline: off` is not checked there, `pipeline: error` fails the PR buil
 
 ## clean
 
-- **`clean-action-tooltip-effect-scope-preconditions`** · ⚠️ should-fix · conf 0
+- **`clean-action-tooltip-effect-scope-preconditions`** · ⚠️ should-fix · conf 1
   - An action's `ToolTip` states what changes, on which records, and what must be true before it may run; it never merely echoes the caption.
   - _Detect:_ An action with no `ToolTip`; a tooltip that echoes the caption (`'Posts.'`, `'Executes the Post action.'`, `'Opens the page.'`); field phrasing borrowed for an action (`'Specifies …'` — an action specifies no value); a batch or filter-scoped action described as if it applied to the current record only; an irreversible action whose tooltip does not say so; and a tooltip placed on the `actionref` instead of on the action it references, where the original stays undocumented. See sample: `ifacto-action-tooltip-states-effect-and-preconditions.bad.al`.
 - **`clean-al-file-naming-crs`** · ℹ️ nit · conf 0
   - AL files are named `<ObjectNameShort>.<ObjectTypeShortPascalCase>.al`; the object id is not part of the file name.
   - _Detect:_ `Table 50100 Customer Extension.al` and `Codeunit 50190 Customer Management Tests.al` — the retired iFacto format; the ID and the spaces are the signal. Also `CustomerExtension.al` (missing the type segment), `customer_extension.al` (snake_case), `50100.al` (ID only), and `CustomerCard.PageExtension.al` (`Extension` spelled out instead of `Ext`).
-- **`clean-field-tooltip-on-table-field`** · ⚠️ should-fix · conf 14
+- **`clean-field-tooltip-on-table-field`** · ⚠️ should-fix · conf 19
   - A field's `ToolTip` is declared once on the table or tableextension field and says more than the caption; page controls, report and query columns declare no tooltip of their own.
   - _Detect:_ A table field with no `ToolTip`; a tooltip that only restates the caption (`field("Return Date"; Date) { ToolTip = 'Specifies the return date.'; }`) — it tells an agent nothing it could not read from the field name; the same text duplicated on both the table field and the page control, which silently drifts because the page value wins; and tooltips declared only on page controls, leaving every other page that shows the field undocumented and the metadata empty. See sample: `ifacto-table-field-tooltip-is-canonical-description.bad.al`.
 - **`clean-honour-isgui-parameter`** · ⚠️ should-fix · conf 1
   - A procedure that receives an IsGUI/GuiAllowed flag shows no request page, dialog or confirm when the flag is false.
-- **`clean-no-modify-after-insert`** · ℹ️ nit · conf 3
+- **`clean-no-modify-after-insert`** · ℹ️ nit · conf 7
   - Do not call `Modify()` on a record right after `Insert()`; set all fields before the insert.
 - **`clean-no-ps1-test-scripts-in-app`** · ⚠️ should-fix · conf 2
   - A PowerShell test script (`.ps1`) lives under `Test/`, never under `App/`.
@@ -30,13 +30,13 @@ marked `pipeline: off` is not checked there, `pipeline: error` fails the PR buil
 - **`clean-progress-dialog-in-long-loops`** · ⚠️ should-fix · conf 1
   - A long or unbounded loop opens, updates and closes a progress `Dialog`, with `Dialog.Open`, every `Update` and `Close` guarded by `GuiAllowed()`.
   - _Detect:_ A `repeat..until`, `while`, or `for` loop over records with no progress feedback at all; or an early `if not GuiAllowed() then exit` that skips headless runs but still shows no dialog in interactive ones; or `Dialog.Open` without a matching `Dialog.Close`. See sample: `ifacto-progress-dialog-long-running.bad.al`.
-- **`clean-pte-suffix-on-tableextension-members`** · ⚠️ should-fix · conf 1
+- **`clean-pte-suffix-on-tableextension-members`** · ⚠️ should-fix · conf 3
   - In a PTE app (object ids 50000..99999), every new field and every new procedure on a tableextension carries the suffix `PTE`, exact case.
   - _Detect:_ a `tableextension` whose object id is in 50000..99999 adds a `field(...)` or a `procedure` whose name does not end in `PTE` (exact capitalisation; `pte` and `Pte` are wrong too). Only members the diff adds count; modified or renamed existing members, fields on base tables, and members of pages, codeunits, reports and other object types are out of scope.
 - **`clean-single-object-per-file`** · ⚠️ should-fix · conf 0
   - Each `.al` file declares exactly one AL object or object extension.
   - _Detect:_ Two or more object declarations in one `.al` file — typically a table followed by its processor codeunit, or an enum bundled with the object that uses it. Also commented-out remnants of a second object left behind after a split.
-- **`clean-tests-for-business-logic`** · ⚠️ should-fix · conf 8
+- **`clean-tests-for-business-logic`** · ⚠️ should-fix · conf 12
   - A PR that adds or changes business logic includes test codeunits covering that logic.
   - _Detect:_ a codeunit in the PR gains or changes business logic - a procedure that calculates, validates, processes data or implements a business rule - and no test codeunit is added or changed in the same PR. A test codeunit is recognised by `Subtype = Test`, by `[Test]` procedures, or by "Test"/"Tests" in its name. Only codeunits count: changes to tables, pages, reports, xmlports, queries and enums, cosmetic changes (comments, formatting, whitespace), simple getters and setters, and renames without logic changes need no test. A codeunit covered by an exemption (upgrade, install, name patterns - see the exceptions bound to this rule) never produces a finding, not even one that explains the exemption: it is treated exactly like a clean file.
 ## dependencies
@@ -50,13 +50,13 @@ marked `pipeline: off` is not checked there, `pipeline: error` fails the PR buil
 - **`deps-app-json-dependency-downloadable-from-nuget`** · 🛑 blocking · conf 1 · pipeline: off
   - Every dependency added or changed in `app.json` names the app exactly as it is published, so the build can download it from the feed in `nuget.json`: `id`, `name` and `publisher` match the app that `id` resolves to, and the package id built from them exists on that feed.
   - _Detect:_ for each entry added or edited in the `dependencies` array of `app.json` (an unchanged entry is never checked): 1. **Name check** (always possible when the dependency resolved in context): `name` and `publisher` equal the `name` and `publisher` in the `app.json` of the app that `id` resolves to (app index / dependency source, the bundle's "dependencies resolved" list). Any difference, one character or a case difference included, is a finding. An `id` that resolves to no app is a finding too, except for Microsoft apps. 2. **Feed check** (only apps the build downloads from nuget; not Microsoft apps, which resolve through symbols): derive the package id from `publisher`, `name` and `id`, read the feed URL from every `nuget*.json` in the repo (`nuget.json`, `nuget.W1.json`, `nuget.BE.json`, ...; `Types[].feeds[].feed`), and ask the feed whether the package exists. Not found is a finding. Feed unreachable, or the package-id formula unconfirmed: report "feed not checked", never "found" and never a finding on that basis alone.
-- **`deps-app-json-dependency-needs-nuget-json`** · ⚠️ should-fix · conf 0
+- **`deps-app-json-dependency-needs-nuget-json`** · ⚠️ should-fix · conf 1
   - A dependency added to or changed in `app.json` is resolvable from `nuget.json` in the same PR: the Offering that contains it is listed there, or, for a third-party app, its package is added.
   - _Detect:_ the PR adds or changes an entry in the `dependencies` array of `app.json` and `nuget.json` is not changed in the same PR, while no Offering already listed in `nuget.json` contains that app. When the Offering contents cannot be verified from the PR alone (the CI review sees only the diff), report the unchanged `nuget.json` as a question - "is this app covered by a listed Offering?" - not as a certainty.
-- **`deps-ifacto-dependency-release-version-aligned`** · ⚠️ should-fix · conf 1
+- **`deps-ifacto-dependency-release-version-aligned`** · ⚠️ should-fix · conf 3
   - Every `iFacto Business Solutions NV` dependency in an `app.json` is pinned to a release version `<major>.<minor>.0.0`, and all of them - across every `app.json` in the repo (App, Test, ...) - carry the same version: raising one means raising all.
   - _Detect:_ for each `app.json` the PR changes, take the dependencies with `publisher` `iFacto Business Solutions NV`, leaving out the repo's own apps (ids of any `app.json` in the same repo - e.g. Beliving's Test depends on `LEGIO` 1.0.0.0). Compare them with each other and with those in the repo's other `app.json` files (unchanged ones included, read from source). A finding when the diff introduces: 1. a version whose build or revision is not `0` (`28.4.202640.0`, `26.1.1234.0`), or 2. a version that differs from the other iFacto Business Solutions dependencies (one raised to `26.2.0.0` while the rest stay `26.1.0.0`, or App and Test out of step).
-- **`deps-nuget-json-offerings-only`** · 🛑 blocking · conf 3
+- **`deps-nuget-json-offerings-only`** · 🛑 blocking · conf 5
   - A customer repository's `nuget.json` lists only Offerings (Distri offering packages), never individual apps.
 - **`deps-nuget-offerings-in-updateappsourceapps`** · ⚠️ should-fix · conf 0
   - In a repository that has an `UpdateAppSourceApps.yml`, every Offering added to a `nuget*.json` also appears under `appsource_offerings` in that file, has a `-TEST` twin, and its type is in `NugetTypeFilterToOverrideWithBCVersion`.
@@ -65,25 +65,25 @@ marked `pipeline: off` is not checked there, `pipeline: error` fails the PR buil
 
 - **`design-api-columns-are-a-contract`** · 🛑 blocking · conf 2
   - Columns of API pages and queries are never removed or renamed; an obsolete column keeps its name and returns a default.
-- **`design-extensible-enum-implements-interface`** · ⚠️ should-fix · conf 1
+- **`design-extensible-enum-implements-interface`** · ⚠️ should-fix · conf 3
   - An enum that models behaviour is `Extensible = true` and implements an interface; callers dispatch through the interface, never through `case`/`if` on the enum value.
-- **`design-flowfield-for-derived-values`** · ⚠️ should-fix · conf 3
+- **`design-flowfield-for-derived-values`** · ⚠️ should-fix · conf 4
   - A value derivable from other data is a FlowField; a stored copy requires a stated reason and an upgrade codeunit that fills existing records.
 - **`design-his-mirror-document-fields`** · ⚠️ should-fix · conf 5
   - In an app that depends on a Distri app, a field added to a sales or purchase document table (Header/Line, including table extensions) is also added to the matching HIS history table. **Applies only to Distri apps:** the app's `app.json` declares a dependency whose name starts with `Distri` and whose publisher is `iFacto Business Solutions NV`. No such dependency: the rule does not apply and is never a finding. A dependency on iFacto Base, iFacto Environments or another iFacto app that is not named `Distri...` does not count (PROJMAN, a ProjectPulse addon, depends on those and has no HIS tables).
   - _Detect:_ first read `app.json` of the app the PR belongs to; stop here if it has no `Distri...` dependency from `iFacto Business Solutions NV`. Otherwise: the PR adds a stored field to `Sales Header`, `Sales Line`, `Purchase Header` or `Purchase Line` (table or tableextension) and the same PR does not add the same field (same number, type, length, name) to the matching HIS table or its extension. A FlowField or FlowFilter on the document table needs no counterpart.
-- **`design-logic-in-table-or-codeunit-not-report`** · ⚠️ should-fix · conf 2
+- **`design-logic-in-table-or-codeunit-not-report`** · ⚠️ should-fix · conf 4
   - Business logic lives in table or codeunit procedures that take the working data as `var` parameters; report and report-extension triggers only call them.
-- **`design-meth-called-only-from-table`** · ⚠️ should-fix · conf 10
+- **`design-meth-called-only-from-table`** · ⚠️ should-fix · conf 18
   - A Meth codeunit is declared and invoked only from the public procedure of its own source table; pages, reports and other codeunits call the table procedure.
   - _Detect:_ A variable of a `... Meth` codeunit type declared in any object other than the Meth codeunit's own source table — most commonly a page action or another codeunit calling the Meth entry point directly.
-- **`design-meth-single-public-procedure`** · ⚠️ should-fix · conf 5
+- **`design-meth-single-public-procedure`** · ⚠️ should-fix · conf 13
   - A Meth codeunit exposes exactly one public procedure, wrapped in `OnBefore`/`OnAfter` integration events with an `IsHandled` guard; every helper is `local`.
   - _Detect:_ A Meth codeunit with two or more non-local procedures, or with helper procedures left public by omitting the `local` keyword. Also missing `OnBefore`/`OnAfter` events on the entry point, which blocks per-customer extensibility.
-- **`design-meth-takes-data-as-parameters`** · ⚠️ should-fix · conf 28
+- **`design-meth-takes-data-as-parameters`** · ⚠️ should-fix · conf 35
   - A Meth procedure receives every record and value it needs as parameters; it does not `Get` its setup, `SetRange`/`FindSet` its own lines or `CalcFields` inside the unit.
   - _Detect:_ A `… Meth` procedure whose signature carries only keys and flags (`ShipmentNo: Code[20]`, `Post: Boolean`) and whose body opens with record retrieval. Detection signals: `<Setup>.Get()` as the first statement of a Meth procedure; `SetRange` plus `FindSet` over a persisted table inside the unit under test; `CalcFields` on a record the procedure fetched itself.
-- **`design-no-namespace`** · 🛑 blocking · conf 0
+- **`design-no-namespace`** · 🛑 blocking · conf 1
   - AL source files declare no `namespace`; the feature is not adopted at iFacto yet.
   - _Detect:_ any `namespace <Name>;` declaration at the top of an `.al` file, and any `using` statement that depends on one.
 - **`design-no-singleinstance-cache-across-posting`** · ⚠️ should-fix · conf 2
@@ -92,7 +92,7 @@ marked `pipeline: off` is not checked there, `pipeline: error` fails the PR buil
   - A record that references a line of another table stores the line's SystemId plus a type enum, not the Line No.
 - **`design-standard-controls-before-control-addin`** · ℹ️ nit · conf 2
   - Use a standard page control (Blob/Media field in a group) before building a control add-in.
-- **`design-table-logic-in-meth-codeunit`** · ⚠️ should-fix · conf 11
+- **`design-table-logic-in-meth-codeunit`** · ⚠️ should-fix · conf 32
   - Table triggers and table procedures contain no business logic; they delegate to a `<Table Name> <Purpose> Meth` codeunit.
   - _Detect:_ Business logic written directly in a table trigger (`OnInsert`, `OnModify`, `OnDelete`, `OnValidate`) or in the body of a table procedure — record lookups, calculations, validations inline in the table object. The logic is untestable in isolation, offers no extensibility events, and mixes data structure with behaviour.
 - **`design-upgrade-codeunit-for-install-data`** · ⚠️ should-fix · conf 2
@@ -108,22 +108,22 @@ marked `pipeline: off` is not checked there, `pipeline: error` fails the PR buil
   - Related periodic updates run in one job queue entry, and each record is updated at most once per run.
 - **`perf-no-rereading-loop-temp-via-integer`** · ⚠️ should-fix · conf 1
   - Records already collected in a temporary table are processed from that buffer (Integer dataitem or FindSet on the temp record), never re-read from the database.
-- **`perf-readisolation-on-processing-reads`** · ⚠️ should-fix · conf 4
+- **`perf-readisolation-on-processing-reads`** · ⚠️ should-fix · conf 6
   - Record reads in batch or processing methods set `ReadIsolation` explicitly (ReadUncommitted for non-critical reads, ReadCommitted where consistency matters).
-- **`perf-setloadfields-on-every-read`** · ⚠️ should-fix · conf 7
+- **`perf-setloadfields-on-every-read`** · ⚠️ should-fix · conf 10
   - Every read operation on a record (`Get`, `Find`, `FindFirst`, `FindLast`, `FindSet`, `Next` loops) is preceded by `SetLoadFields` naming the fields the code actually uses.
 ## permissions
 
-- **`perm-admin-and-user-pair`** · ⚠️ should-fix · conf 1
+- **`perm-admin-and-user-pair`** · ⚠️ should-fix · conf 4
   - An extension ships exactly two assignable permission sets, Admin and User, listing the same tables: Admin grants RIMD everywhere, User grants R on setup tables and RIMD on the rest.
   - _Detect:_ Shipping one permission set for everyone; granting `RIMD` on setup tables in the User set; granting only `R` (or omitting the table entirely) on transactional tables in the User set, so normal work fails with a permission error; adding a third or fourth set (viewer, read-only, per-module role) — the standard is exactly two; or letting the two sets drift so a table added later appears in Admin only. See sample: `ifacto-permissionset-admin-and-user-pair.bad.al`.
 - **`perm-admin-included-in-d365-full-access`** · ⚠️ should-fix · conf 0
   - An extension with an Admin permission set also ships a `permissionsetextension` on `D365 FULL ACCESS` whose only content is `IncludedPermissionSets = <Admin set>`.
   - _Detect:_ An extension that defines an Admin permission set but contains no `permissionsetextension ... extends "D365 FULL ACCESS"` — the primary miss, and the one to detect first: if the app has an Admin set, the extension object must exist.
-- **`perm-setup-table-inherentpermissions-rx`** · ⚠️ should-fix · conf 3
+- **`perm-setup-table-inherentpermissions-rx`** · ⚠️ should-fix · conf 4
   - Every setup (configuration/singleton) table declares `InherentPermissions = RX;`, in addition to its lines in both permission sets.
   - _Detect:_ Three findings, all detectable by reading the table's property block:
-- **`perm-tabledata-only`** · ⚠️ should-fix · conf 6
+- **`perm-tabledata-only`** · ⚠️ should-fix · conf 8
   - Permission sets grant `tabledata` permissions only; they do not list codeunits, pages, reports or other objects individually.
 ## security
 
@@ -132,7 +132,7 @@ marked `pipeline: off` is not checked there, `pipeline: error` fails the PR buil
   - _Detect:_ an added or changed line assigns a non-empty literal to something named like a secret - `password`, `pwd`, `secret`, `apikey`, `api_key`, `api-key`, `token`, `bearer`, `authorization`, `client_secret`, `accountkey`, `sharedaccesskey`, `connectionstring` - or contains a connection string with `Password=`, `Pwd=`, `AccountKey=` or `SharedAccessKey=`, or a literal that looks like a real key (`sk-...`, `ghp_...`, `xox[abp]-...`, a base64 string longer than 32 characters assigned to an auth-looking variable). Applies to every object type, including captions and comments.
 ## testing
 
-- **`testing-data-in-memory-never-inserted`** · ⚠️ should-fix · conf 0 · pipeline: off
+- **`testing-data-in-memory-never-inserted`** · ⚠️ should-fix · conf 1 · pipeline: off
   - A business-logic test builds its records in memory with `Init()` and passes them in; it never calls `Insert`, `Modify`, `Delete` on a real table or a `Library…Create…` helper.
   - _Detect:_ A test codeunit that writes to the database to set up a calculation or validation test. Detection signals: `Insert`, `Insert(true)`, `Modify`, or `Delete` on a **non-temporary** record inside a `Subtype = Test` codeunit or one of its local helpers; a call to a `Library…Create…` helper in a test whose asserts cover a single calculation; an assert that re-reads the record with `Get` or `FindFirst` instead of reading the returned value.
 - **`testing-doubles-replace-all-dependencies`** · ⚠️ should-fix · conf 0 · pipeline: off
@@ -144,7 +144,7 @@ marked `pipeline: off` is not checked there, `pipeline: error` fails the PR buil
 - **`testing-exercise-production-code-not-a-copy`** · 🛑 blocking · conf 1
   - A test calls the production procedure it claims to cover. It never re-implements that logic in the test codeunit and asserts against the re-implementation.
   - _Detect:_ a `Subtype = Test` codeunit containing a local procedure whose body duplicates a filter chain, calculation or branch found in the object under test; an assert whose argument is that local procedure rather than the production call; a test comment explaining why the real procedure was *not* invoked. When the duplicated logic is the very thing the PR changes, the test is not cover at all.
-- **`testing-manual-subscriber-bind-unbind`** · ⚠️ should-fix · conf 2 · pipeline: off
+- **`testing-manual-subscriber-bind-unbind`** · ⚠️ should-fix · conf 3 · pipeline: off
   - A subscriber double declares `EventSubscriberInstance = Manual`, and every `BindSubscription` in a test has a matching `UnbindSubscription` on every code path.
   - _Detect:_ A double codeunit whose `[EventSubscriber]` methods carry no `EventSubscriberInstance = Manual` property (it is live globally and silently), or a test that calls `BindSubscription` with no matching `UnbindSubscription` on any code path (the double leaks into every subsequent test). Detection signals: a codeunit in the Test app with `[EventSubscriber]` attributes but no `EventSubscriberInstance = Manual`; a `BindSubscription` call whose codeunit variable never appears in an `UnbindSubscription` in the same method or helper.
 
@@ -205,6 +205,18 @@ customer repo must add it or the "Update AppSource Apps" pipeline breaks.
 ## Applies when
 The entry's id belongs to a third-party publisher (not `iFactoBusinessSolutionsNV.*`) and it
 sits in that vendor's feed block. The rule still fires for an individual iFacto app.
+
+## exc-design-meth-takes-data-as-parameters-application-entry-walk
+_rule: design-meth-takes-data-as-parameters · scope: global_
+
+## Looks like
+A Meth that calls a finder codeunit and does `Get` on ledger entries while it runs, such as `Codeunit 50878 "ILE SetDuty Meth WWPTE"`.
+
+## Accepted because
+The Meth follows posted application entries from entry to entry. Collecting the whole chain first is possible, but needs extra temporary structures that cost more than they bring.
+
+## Applies when
+ALL of these hold: (1) the lookups follow Item Application Entry links between posted entries, (2) they live in a separate lookup-only codeunit, and the only direct reads are a `Get` by entry no. of the entry being updated, (3) the starting entries, setup values and user rights come in as parameters, (4) integration tests cover the cascade, (5) the PR description declares the deviation. Does not extend to a setup `Get` or to a Meth finding its own document lines.
 
 ## exc-design-meth-takes-data-as-parameters-public-signature-frozen
 _rule: design-meth-takes-data-as-parameters · scope: global_
@@ -331,6 +343,18 @@ content is out of scope for code review; a PR that touches only translation file
 about to recommend anything other than `approve` for a PR whose diff is translation files
 only. Suppress the finding and recommend `approve`. Does not extend to a PR that mixes
 translation files with AL changes - those AL changes still get reviewed normally.
+
+## exc-opinion-gls-shipit-cod-full-amount-per-parcel
+_rule: opinion · scope: object:Codeunit 2038770 "PnS GLS ShipIT Helper IFC"_
+
+## Looks like
+GLS ShipIT Cash on Delivery sends the full TransportHeader.Amount on every parcel, so an order with several parcels would collect the amount once per parcel.
+
+## Accepted because
+For now only 1 parcel is used. This may be fixed later.
+
+## Applies when
+The finding is about the Cash on Delivery amount per parcel in this codeunit, and nothing in the PR or Jira says multi-parcel Cash on Delivery is now in use. If it is in use, or a ticket asks for it, the finding applies again.
 
 ## exc-perm-admin-and-user-pair-agent-identity-set
 _rule: perm-admin-and-user-pair · scope: global_

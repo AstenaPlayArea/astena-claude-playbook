@@ -162,9 +162,9 @@ Read the diff, then **every touched production `.al` file in full** (after-state
 alone: a finding needs the object around the changed lines. Test `.al` files are read at
 signature and label level, to judge coverage of the changed branch, not line by line. Callers,
 callees, dependency objects and permission sets are opened only when a rule about dependency
-usage, an API contract or permissions needs them - use the AL symbol tools
-(`al_find_references`, `al_symbolsearch`, `al_get_object_definition`) when they are available,
-otherwise `grep`.
+usage, an API contract or permissions needs them. Find callers with a text search on the name
+over the source: an empty answer from an AL references tool proves nothing. Use
+`al_symbolsearch`, when it is available, for declarations in dependencies.
 
 Identify every AL object with full type, id and name: `Codeunit 50100 "Sales Post Ext"`.
 

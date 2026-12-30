@@ -1,10 +1,10 @@
 {
   "source": "CodeReview Nexus",
   "repo": "CodeReviewBrain",
-  "nexusCommit": "a014f3b3",
-  "exportedAt": "2026-11-25T15:50:46+00:00",
+  "nexusCommit": "5005f864",
+  "exportedAt": "2026-12-30T23:40:23+00:00",
   "rules": 47,
-  "exceptions": 14,
+  "exceptions": 16,
   "skipped": {
     "rules": [],
     "exceptions": []
@@ -63,6 +63,7 @@
     "exc-clean-tests-for-business-logic-install-codeunits",
     "exc-clean-tests-for-business-logic-rhe-caption-codeunits",
     "exc-deps-nuget-json-offerings-only-third-party-apps",
+    "exc-design-meth-takes-data-as-parameters-application-entry-walk",
     "exc-design-meth-takes-data-as-parameters-public-signature-frozen",
     "exc-design-reference-lines-by-systemid-transient-scan-buffer",
     "exc-design-table-logic-validation-on-table-is-allowed",
@@ -71,6 +72,7 @@
     "exc-no-finding-for-manual-test-coverage",
     "exc-no-finding-for-missing-telemetry",
     "exc-no-finding-for-translation-content",
+    "exc-opinion-gls-shipit-cod-full-amount-per-parcel",
     "exc-perm-admin-and-user-pair-agent-identity-set",
     "exc-testing-manual-subscriber-bind-unbind-licence-double"
   ],
