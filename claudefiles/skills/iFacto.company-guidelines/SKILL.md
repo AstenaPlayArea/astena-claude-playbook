@@ -19,9 +19,10 @@ Resolve `BCQUALITY_ROOT` to the first of these that exists (a valid root contain
 `custom/knowledge/` and `.claude-plugin/plugin.json`):
 
 1. The `BCQUALITY_ROOT` environment variable, when set.
-2. The Claude Code plugin install — the directory containing `.claude-plugin/plugin.json`
-   for the `bcquality` plugin, typically under `~/.claude/plugins/marketplaces/bcquality`
-   or `~/.claude/plugins/cache/bcquality/bcquality/<version>`.
+2. The Claude Code plugin install: the newest `installPath` of `bcquality@bcquality` in
+   `plugins/installed_plugins.json`, under `$CLAUDE_CONFIG_DIR` when that is set (Dozer), else
+   under `~/.claude`. Do not pick a folder in `plugins/cache` by its name: a version can be a
+   commit id, so the names say nothing about which one is installed.
 3. The iFacto Playbook extension's local clone: `~/.ifacto-playbook/bcquality/<profileId>`
    (e.g. `~/.ifacto-playbook/bcquality/iFactoBE`) — this is the path registered with
    VS Code's agent-plugins feature, so it is the one that exists for Copilot users.
