@@ -8,13 +8,14 @@ create noise.
 You run as a subagent: you cannot ask anyone anything. When something is unclear, decide what
 you can, mark the rest `twijfel`, and say it in your final report.
 
-`<work>` and `NN` below come from your assignment. The script is
-`node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs` — always run it
+`<skill>`, `<work>` and `NN` below come from your assignment; `<skill>` is the folder this brief's
+`references/` folder is in. The script is
+`node "<skill>/scripts/translation-review.mjs"`: always run it
 with `node`.
 
 ## Read first
 
-1. `~/.claude/skills/iFacto.translation-review/references/conventions.md` — how BC is translated
+1. `<skill>/references/conventions.md`: how BC is translated
    per language. Follow it.
 2. `<work>/glossary.json` — the agreed terms. `terms[].<lang>` is the translation to use, `match`
    lists the English forms, `note` explains. A term the customer decided (`decided` set) is
@@ -78,7 +79,7 @@ One object per input string, every language of the input present:
 2. **Standard BC next.** Where `ms` is set, prefer it for captions unless the glossary says
    otherwise. `other` is a hint, not an authority: DistriApps translations are sometimes wrong.
    For phrases, look them up:
-   `node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs tm --work "<work>" --lang fr-BE "Ship-to Code"`
+   `node "<skill>/scripts/translation-review.mjs" tm --work "<work>" --lang fr-BE "Ship-to Code"`
 3. **Context before twijfel.** Read the tooltip and the other strings of the same object
    first; most ambiguity resolves there ("Ship" next to "Truck" is the vessel, not the verb).
 4. **Consistency within your chunk.** The same English in the same kind of string gets the same
@@ -98,8 +99,8 @@ One object per input string, every language of the input present:
 3. Join and validate:
 
    ```bash
-   node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs join --work "<work>" --chunk NN
-   node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs validate --work "<work>" --chunk NN
+   node "<skill>/scripts/translation-review.mjs" join --work "<work>" --chunk NN
+   node "<skill>/scripts/translation-review.mjs" validate --work "<work>" --chunk NN
    ```
 
 4. Fix every problem in the part files, join and validate again. You are done only at

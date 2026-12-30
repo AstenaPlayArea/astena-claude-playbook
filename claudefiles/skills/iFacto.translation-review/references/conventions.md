@@ -7,10 +7,11 @@
 
 The yardstick is how Microsoft translates standard Business Central in the same language. A
 field of a customer app sits next to standard and DistriApps fields on the same page; it has
-to read the same way. When in doubt, look up how standard BC phrases a similar string:
+to read the same way. When in doubt, look up how standard BC phrases a similar string
+(`<skill>` is the skill folder, the one above this `references/` folder):
 
 ```bash
-node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs tm --work "<work>" --lang nl-BE "Ship-to Code" "Specifies the"
+node "<skill>/scripts/translation-review.mjs" tm --work "<work>" --lang nl-BE "Ship-to Code" "Specifies the"
 ```
 
 ## Every language

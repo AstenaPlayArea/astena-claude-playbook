@@ -88,6 +88,10 @@ a Windows profile path can hold a space.
 
 ## Procedure
 
+The script paths below are absolute: Claude Code fills in this skill's own folder, whether the
+skill comes from the `ifacto` plugin or from a copy in `~/.claude/skills`. A path that still starts
+with a dollar sign was not filled in: use the folder this file is in.
+
 ### 1. Snapshot
 
 **Which scope.** On the default branch: the full round, without asking — there is no branch to
@@ -118,7 +122,7 @@ git -C "<repo>" fetch origin
 git -C "<repo>" worktree add --detach "<scratchpad>/tr-master" origin/master
 cp -r "<repo>/<App>/.alpackages" "<scratchpad>/tr-master/<App>/"
 al compile "/project:<scratchpad>/tr-master/<App>" "/packagecachepath:<scratchpad>/tr-master/<App>/.alpackages" "/out:<scratchpad>/tr-master.app"
-node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs snapshot --project "<scratchpad>/tr-master/<App>"
+node "${CLAUDE_SKILL_DIR}/scripts/translation-review.mjs" snapshot --project "<scratchpad>/tr-master/<App>"
 git -C "<repo>" worktree remove --force "<scratchpad>/tr-master"
 ```
 
@@ -155,7 +159,7 @@ working tree first), builds it, copies its `.g.xlf` to `<scratchpad>/base.g.xlf`
 back to the feature branch and builds that. Then:
 
 ```bash
-node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs snapshot --project "<repo>/<App>" --base "<scratchpad>/base.g.xlf"
+node "${CLAUDE_SKILL_DIR}/scripts/translation-review.mjs" snapshot --project "<repo>/<App>" --base "<scratchpad>/base.g.xlf"
 ```
 
 The scope is every string whose id or English is not in the base: what the branch added or
@@ -177,7 +181,7 @@ translation file (a new language is a full round).
 ### 2. Glossary
 
 ```bash
-node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs terms --work "<work>"
+node "${CLAUDE_SKILL_DIR}/scripts/translation-review.mjs" terms --work "<work>"
 ```
 
 The first run seeds `<work>/glossary.json` with the project's own glossary
@@ -207,7 +211,7 @@ Only when the developer asks for it. Otherwise go on with step 4: the glossary f
 as it is.
 
 ```bash
-node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs export --work "<work>" --round terms
+node "${CLAUDE_SKILL_DIR}/scripts/translation-review.mjs" export --work "<work>" --round terms
 ```
 
 Several apps: one `--work` per app in the same command (`--work "<work A>" --work "<work B>"`).
@@ -219,7 +223,7 @@ it as one file (Teams, SharePoint), not as mailed copies. Stop here.
 When it comes back:
 
 ```bash
-node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs import-terms --work "<work>" --xlsx "<file>" --project "<repo>/<App>"
+node "${CLAUDE_SKILL_DIR}/scripts/translation-review.mjs" import-terms --work "<work>" --xlsx "<file>" --project "<repo>/<App>"
 ```
 
 The chosen terms go into `glossary.json` and into `<App>/translation-glossary.json`. Report the
@@ -229,7 +233,7 @@ with its own `--work` and `--project`; each takes only the rows whose App names 
 ### 4. Review
 
 ```bash
-node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs chunk --work "<work>"
+node "${CLAUDE_SKILL_DIR}/scripts/translation-review.mjs" chunk --work "<work>"
 ```
 
 **A later full round offers only what is still open.** The import of a full round records it in
@@ -254,7 +258,8 @@ and a translation the developer already wrote in the branch gets reviewed too. T
 
 ```
 Review chunk <NN> of a Business Central translation review.
-Read and follow ~/.claude/skills/iFacto.translation-review/references/review-brief.md exactly.
+Read and follow ${CLAUDE_SKILL_DIR}/references/review-brief.md exactly.
+<skill> = ${CLAUDE_SKILL_DIR}
 <work> = <absolute path of the work folder>, NN = <NN>.
 Finish only when validate reports 0 problems, then end with the report the brief describes.
 ```
@@ -265,7 +270,7 @@ Do not read their transcripts. When a report shows a gap that affects the chunks
 When all are done:
 
 ```bash
-node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs merge --work "<work>"
+node "${CLAUDE_SKILL_DIR}/scripts/translation-review.mjs" merge --work "<work>"
 ```
 
 - `incomplete`: a chunk has no output or does not validate. Run that chunk again with a new
@@ -294,7 +299,7 @@ variant takes its text.
 ### 5. Customer round — the texts
 
 ```bash
-node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs export --work "<work>" --round texts
+node "${CLAUDE_SKILL_DIR}/scripts/translation-review.mjs" export --work "<work>" --round texts
 ```
 
 Several apps: one export, one `--work` per app (`--work "<work A>" --work "<work B>"`). Every tab
@@ -317,7 +322,7 @@ repo. Feature mode: on the feature branch itself. Compile first, so the `.g.xlf`
 branch. Then:
 
 ```bash
-node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs import --work "<work>" --xlsx "<file>" --project "<repo>/<App>" --dry-run
+node "${CLAUDE_SKILL_DIR}/scripts/translation-review.mjs" import --work "<work>" --xlsx "<file>" --project "<repo>/<App>" --dry-run
 ```
 
 A workbook over several apps: import it once per app, each with its own `--work` and
@@ -380,7 +385,7 @@ changes a term: that branch then conflicts with every other open branch that add
 once per customer repo, on master, in a commit of its own, before the next feature round:
 
 ```bash
-node ~/.claude/skills/iFacto.translation-review/scripts/translation-review.mjs sort-glossary --project "<repo>/<App>"
+node "${CLAUDE_SKILL_DIR}/scripts/translation-review.mjs" sort-glossary --project "<repo>/<App>"
 ```
 
 It reports `sorted` or `unchanged` and touches nothing else.

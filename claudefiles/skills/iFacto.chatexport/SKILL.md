@@ -14,13 +14,17 @@ An export is **internal analysis material**, not a deliverable.
 
 ## Procedure
 
+The script paths below are absolute: Claude Code fills in this skill's own folder, whether the
+skill comes from the `ifacto` plugin or from a copy in `~/.claude/skills`. A path that still starts
+with a dollar sign was not filled in: use the folder this file is in.
+
 ### 1. Pick the session
 
 If the developer said "this chat" or "the current session", use `latest`. Otherwise list
 first and choose explicitly:
 
 ```bash
-node ~/.claude/skills/iFacto.chatexport/scripts/export-chat.mjs --list --limit 15
+node "${CLAUDE_SKILL_DIR}/scripts/export-chat.mjs" --list --limit 15
 ```
 
 Present the list (date, title, turn count) and let the developer choose. If they said
@@ -32,11 +36,10 @@ something like "the one about the pipeline yesterday", pick it yourself from the
 One command does everything:
 
 ```bash
-node ~/.claude/skills/iFacto.chatexport/scripts/export-chat.mjs <session|latest|@N>
+node "${CLAUDE_SKILL_DIR}/scripts/export-chat.mjs" <session|latest|@N>
 ```
 
-Under GitHub Copilot the skill lives at `~/.copilot/skills/iFacto.chatexport/` — use that
-path instead. Always invoke it with `node`; the file is not executable.
+Always invoke it with `node`; the file is not executable.
 
 It writes everything to the system **Downloads** folder (`~/Downloads` on macOS and Windows
 alike) — three markdown files plus a zip of them — and prints a JSON summary to stdout:
