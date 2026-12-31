@@ -3,7 +3,7 @@ _Generated from CodeReview Nexus by `scripts/export-guidelines.py`. One `## <id>
 open a section only for a rule you are about to fire. Never edit._
 
 ## clean-action-tooltip-effect-scope-preconditions
-_category: clean · severity: should-fix · confidence: 0 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/ui/ifacto-action-tooltip-states-effect-and-preconditions.md) / waldo / 2026-09-08_
+_category: clean · severity: should-fix · confidence: 1 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/ui/ifacto-action-tooltip-states-effect-and-preconditions.md) / waldo / 2026-09-08_
 
 ### Rule
 An action's `ToolTip` states what changes, on which records, and what must be true before it may run; it never merely echoes the caption.
@@ -109,7 +109,7 @@ pageextension 50103 "Customer Card Ext" extends "Customer Card"
 ```
 
 ## clean-field-tooltip-on-table-field
-_category: clean · severity: should-fix · confidence: 14 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/ui/ifacto-table-field-tooltip-is-canonical-description.md) / waldo / 2026-09-08_
+_category: clean · severity: should-fix · confidence: 19 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/ui/ifacto-table-field-tooltip-is-canonical-description.md) / waldo / 2026-09-08_
 
 ### Rule
 A field's `ToolTip` is declared once on the table or tableextension field and says more than the caption; page controls, report and query columns declare no tooltip of their own.
@@ -183,7 +183,7 @@ if IsGUI then Report.RunModal(…) else Report.Run(…, false, false, RecVar); j
 ```
 
 ## clean-no-modify-after-insert
-_category: clean · severity: nit · confidence: 3 · scope: global · origin: a customer PR / harvested / 2026-09-08_
+_category: clean · severity: nit · confidence: 7 · scope: global · origin: a customer PR / harvested / 2026-09-08_
 
 ### Rule
 Do not call `Modify()` on a record right after `Insert()`; set all fields before the insert.
@@ -277,7 +277,7 @@ codeunit 50134 "Sales Line Batch Processor"
 ```
 
 ## clean-pte-suffix-on-tableextension-members
-_category: clean · severity: should-fix · confidence: 1 · scope: global · origin: DevOps Templates AICodeReview/Rules/ifacto-company-rules.md @88f1359 (CI AI Code Review guidelines) / waldo / 2026-10-07_
+_category: clean · severity: should-fix · confidence: 3 · scope: global · origin: DevOps Templates AICodeReview/Rules/ifacto-company-rules.md @88f1359 (CI AI Code Review guidelines) / waldo / 2026-10-07_
 
 ### Rule
 In a PTE app (object ids 50000..99999), every new field and every new procedure on a tableextension carries the suffix `PTE`, exact case.
@@ -381,7 +381,7 @@ codeunit 50126 "Mail Queue Processor"
 ```
 
 ## clean-tests-for-business-logic
-_category: clean · severity: should-fix · confidence: 8 · scope: global · origin: a customer PR, a customer PR / harvested / 2026-09-08_
+_category: clean · severity: should-fix · confidence: 12 · scope: global · origin: a customer PR, a customer PR / harvested / 2026-09-08_
 
 ### Rule
 A PR that adds or changes business logic includes test codeunits covering that logic.
@@ -477,7 +477,7 @@ The pipeline downloads dependencies from the feed in `nuget*.json` (`Types[].fee
 ```
 
 ## deps-app-json-dependency-needs-nuget-json
-_category: dependencies · severity: should-fix · confidence: 0 · scope: global · origin: DevOps Templates AICodeReview/Rules/ifacto-company-rules.md @88f1359 (CI AI Code Review guidelines) / waldo / 2026-10-07_
+_category: dependencies · severity: should-fix · confidence: 1 · scope: global · origin: DevOps Templates AICodeReview/Rules/ifacto-company-rules.md @88f1359 (CI AI Code Review guidelines) / waldo / 2026-10-07_
 
 ### Rule
 A dependency added to or changed in `app.json` is resolvable from `nuget.json` in the same PR: the Offering that contains it is listed there, or, for a third-party app, its package is added.
@@ -505,7 +505,7 @@ Modified: App/app.json      (added dependency "Distri Logistics Carrier")
 ```
 
 ## deps-ifacto-dependency-release-version-aligned
-_category: dependencies · severity: should-fix · confidence: 1 · scope: global · origin: a customer PR (Beliving, FURN-2439) / gunter / 2026-11-24_
+_category: dependencies · severity: should-fix · confidence: 3 · scope: global · origin: a customer PR (Beliving, FURN-2439) / gunter / 2026-11-24_
 
 ### Rule
 Every `iFacto Business Solutions NV` dependency in an `app.json` is pinned to a release version `<major>.<minor>.0.0`, and all of them - across every `app.json` in the repo (App, Test, ...) - carry the same version: raising one means raising all.
@@ -532,7 +532,7 @@ iFacto Business Solutions apps ship as one release line. A dependency version is
 ```
 
 ## deps-nuget-json-offerings-only
-_category: dependencies · severity: blocking · confidence: 3 · scope: global · origin: a customer PR, a customer PR / harvested / 2026-09-08_
+_category: dependencies · severity: blocking · confidence: 5 · scope: global · origin: a customer PR, a customer PR / harvested / 2026-09-08_
 
 ### Rule
 A customer repository's `nuget.json` lists only Offerings (Distri offering packages), never individual apps.
@@ -593,7 +593,7 @@ column(lastStatementNo; LastStatementNo) kept, with LastStatementNo a variable d
 ```
 
 ## design-extensible-enum-implements-interface
-_category: design · severity: should-fix · confidence: 1 · scope: global · origin: iFactoApps a customer PR / harvested / 2026-09-08_
+_category: design · severity: should-fix · confidence: 3 · scope: global · origin: iFactoApps a customer PR / harvested / 2026-09-08_
 
 ### Rule
 An enum that models behaviour is `Extensible = true` and implements an interface; callers dispatch through the interface, never through `case`/`if` on the enum value.
@@ -614,7 +614,7 @@ enum "RHE Default Footer Type" implements "IFooterType" { Extensible = true; val
 ```
 
 ## design-flowfield-for-derived-values
-_category: design · severity: should-fix · confidence: 3 · scope: global · origin: a customer PR, a customer PR / harvested / 2026-09-08_
+_category: design · severity: should-fix · confidence: 4 · scope: global · origin: a customer PR, a customer PR / harvested / 2026-09-08_
 
 ### Rule
 A value derivable from other data is a FlowField; a stored copy requires a stated reason and an upgrade codeunit that fills existing records.
@@ -658,7 +658,7 @@ Same field, same id, added to both "Sales Header" and "HIS Sales Header" extensi
 ```
 
 ## design-logic-in-table-or-codeunit-not-report
-_category: design · severity: should-fix · confidence: 2 · scope: global · origin: a customer PR / harvested / 2026-09-08_
+_category: design · severity: should-fix · confidence: 4 · scope: global · origin: a customer PR / harvested / 2026-09-08_
 
 ### Rule
 Business logic lives in table or codeunit procedures that take the working data as `var` parameters; report and report-extension triggers only call them.
@@ -679,7 +679,7 @@ Procedure on the table (or a Meth codeunit) with `var TempSalesLine: Record "Sal
 ```
 
 ## design-meth-called-only-from-table
-_category: design · severity: should-fix · confidence: 10 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/style/ifacto-meth-codeunit-table-only-caller.md) / waldo / 2026-09-08_
+_category: design · severity: should-fix · confidence: 18 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/style/ifacto-meth-codeunit-table-only-caller.md) / waldo / 2026-09-08_
 
 ### Rule
 A Meth codeunit is declared and invoked only from the public procedure of its own source table; pages, reports and other codeunits call the table procedure.
@@ -732,7 +732,7 @@ page 50124 "Customer Score Card"
 ```
 
 ## design-meth-single-public-procedure
-_category: design · severity: should-fix · confidence: 5 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/style/ifacto-meth-codeunit-single-public-procedure.md) / waldo / 2026-09-08_
+_category: design · severity: should-fix · confidence: 13 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/style/ifacto-meth-codeunit-single-public-procedure.md) / waldo / 2026-09-08_
 
 ### Rule
 A Meth codeunit exposes exactly one public procedure, wrapped in `OnBefore`/`OnAfter` integration events with an `IsHandled` guard; every helper is `local`.
@@ -785,7 +785,7 @@ codeunit 50122 "Customer CalculateScore Meth"
 ```
 
 ## design-meth-takes-data-as-parameters
-_category: design · severity: should-fix · confidence: 28 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/testing/ifacto-meth-takes-data-as-parameter-not-lookup.md) / waldo / 2026-09-08_
+_category: design · severity: should-fix · confidence: 35 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/testing/ifacto-meth-takes-data-as-parameter-not-lookup.md) / waldo / 2026-09-08_
 
 ### Rule
 A Meth procedure receives every record and value it needs as parameters; it does not `Get` its setup, `SetRange`/`FindSet` its own lines or `CalcFields` inside the unit.
@@ -838,7 +838,7 @@ table 50428 "Freight Shipment"
 ```
 
 ## design-no-namespace
-_category: design · severity: blocking · confidence: 0 · scope: global · origin: a customer PR / Gunter Peeters / 2026-09-10_
+_category: design · severity: blocking · confidence: 1 · scope: global · origin: a customer PR / Gunter Peeters / 2026-09-10_
 
 ### Rule
 AL source files declare no `namespace`; the feature is not adopted at iFacto yet.
@@ -926,7 +926,7 @@ page 2036712 "RHE Report Footer Image": field("Footer Image"; Rec."Footer Image"
 ```
 
 ## design-table-logic-in-meth-codeunit
-_category: design · severity: should-fix · confidence: 11 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/style/ifacto-meth-codeunit-business-logic.md) / waldo / 2026-09-08_
+_category: design · severity: should-fix · confidence: 32 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/style/ifacto-meth-codeunit-business-logic.md) / waldo / 2026-09-08_
 
 ### Rule
 Table triggers and table procedures contain no business logic; they delegate to a `<Table Name> <Purpose> Meth` codeunit.
@@ -1089,7 +1089,7 @@ dataitem(Item; Integer) { DataItemTableView = sorting(Number); trigger OnPreData
 ```
 
 ## perf-readisolation-on-processing-reads
-_category: performance · severity: should-fix · confidence: 4 · scope: global · origin: a customer PR / harvested / 2026-09-08_
+_category: performance · severity: should-fix · confidence: 6 · scope: global · origin: a customer PR / harvested / 2026-09-08_
 
 ### Rule
 Record reads in batch or processing methods set `ReadIsolation` explicitly (ReadUncommitted for non-critical reads, ReadCommitted where consistency matters).
@@ -1108,7 +1108,7 @@ Clear(SalesLine); SalesLine.ReadIsolation := IsolationLevel::ReadUncommitted; Sa
 ```
 
 ## perf-setloadfields-on-every-read
-_category: performance · severity: should-fix · confidence: 7 · scope: global · origin: a customer PR / harvested / 2026-09-08_
+_category: performance · severity: should-fix · confidence: 10 · scope: global · origin: a customer PR / harvested / 2026-09-08_
 
 ### Rule
 Every read operation on a record (`Get`, `Find`, `FindFirst`, `FindLast`, `FindSet`, `Next` loops) is preceded by `SetLoadFields` naming the fields the code actually uses.
@@ -1129,7 +1129,7 @@ SalesHeader.SetLoadFields("Salesperson Code", "Shortcut Dimension 1 Code", "Sell
 ```
 
 ## perm-admin-and-user-pair
-_category: permissions · severity: should-fix · confidence: 1 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/security/ifacto-permissionset-admin-and-user-pair.md) / waldo / 2026-09-08_
+_category: permissions · severity: should-fix · confidence: 4 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/security/ifacto-permissionset-admin-and-user-pair.md) / waldo / 2026-09-08_
 
 ### Rule
 An extension ships exactly two assignable permission sets, Admin and User, listing the same tables: Admin grants RIMD everywhere, User grants R on setup tables and RIMD on the rest.
@@ -1235,7 +1235,7 @@ permissionset 50101 "Rental User"
 ```
 
 ## perm-setup-table-inherentpermissions-rx
-_category: permissions · severity: should-fix · confidence: 3 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/security/ifacto-setup-table-inherentpermissions-rx.md) / waldo / 2026-09-08_
+_category: permissions · severity: should-fix · confidence: 4 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/security/ifacto-setup-table-inherentpermissions-rx.md) / waldo / 2026-09-08_
 
 ### Rule
 Every setup (configuration/singleton) table declares `InherentPermissions = RX;`, in addition to its lines in both permission sets.
@@ -1290,7 +1290,7 @@ table 50100 "Rental Setup"
 ```
 
 ## perm-tabledata-only
-_category: permissions · severity: should-fix · confidence: 6 · scope: global · origin: a customer PR, a customer PR / harvested / 2026-09-08_
+_category: permissions · severity: should-fix · confidence: 8 · scope: global · origin: a customer PR, a customer PR / harvested / 2026-09-08_
 
 ### Rule
 Permission sets grant `tabledata` permissions only; they do not list codeunits, pages, reports or other objects individually.
@@ -1341,7 +1341,7 @@ ApiKey := Setup."API Key";
 ```
 
 ## testing-data-in-memory-never-inserted
-_category: testing · severity: should-fix · confidence: 0 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/testing/ifacto-test-data-in-memory-never-inserted.md) / waldo / 2026-09-08_
+_category: testing · severity: should-fix · confidence: 1 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/testing/ifacto-test-data-in-memory-never-inserted.md) / waldo / 2026-09-08_
 
 ### Rule
 A business-logic test builds its records in memory with `Init()` and passes them in; it never calls `Insert`, `Modify`, `Delete` on a real table or a `Library…Create…` helper.
@@ -1540,7 +1540,7 @@ assert.AreEqual(1, TransportLine.Count(), 'Only the Shipped carrier may become a
 ```
 
 ## testing-manual-subscriber-bind-unbind
-_category: testing · severity: should-fix · confidence: 2 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/testing/ifacto-manual-subscriber-doubles-bind-unbind.md) / waldo / 2026-09-08_
+_category: testing · severity: should-fix · confidence: 3 · scope: global · origin: iFacto company standard (BCQuality custom/knowledge/testing/ifacto-manual-subscriber-doubles-bind-unbind.md) / waldo / 2026-09-08_
 
 ### Rule
 A subscriber double declares `EventSubscriberInstance = Manual`, and every `BindSubscription` in a test has a matching `UnbindSubscription` on every code path.

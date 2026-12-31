@@ -93,10 +93,12 @@ devlead is likely to approve - it is not an approval.
 ### 6. Follow-up
 
 - On request, hand off to `iFacto.ALCoder` with the findings to fix; then re-run steps 2-4 on
-  the corrected files and update the report.
+  the corrected files and update the report. **Running as a subagent:** agents never nest, so do
+  not start it; name `iFacto.ALCoder` and the findings to fix in your report. The caller starts it
+  and has the corrected files reviewed again.
 - A rule that fired wrongly, or something the rulebook missed, is feedback for the developer's
   devlead - say so in one line; the rulebook changes only in CodeReview Nexus.
 
 ## Related agents
 
-This agent coordinates with: `iFacto.ALCoder`. Claude Code has no native handoff — recommend the user run the relevant agent, or delegate `iFacto.ALCoder` with the `Agent` tool.
+This agent coordinates with: `iFacto.ALCoder`. Claude Code has no native handoff — recommend the user run the relevant agent, or, in the developer's session only, delegate `iFacto.ALCoder` with the `Agent` tool. As a subagent, name the agent in your report instead: agents never nest.
