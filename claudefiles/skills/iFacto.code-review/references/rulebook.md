@@ -55,7 +55,7 @@ marked `pipeline: off` is not checked there, `pipeline: error` fails the PR buil
   - _Detect:_ the PR adds or changes an entry in the `dependencies` array of `app.json` and `nuget.json` is not changed in the same PR, while no Offering already listed in `nuget.json` contains that app. When the Offering contents cannot be verified from the PR alone (the CI review sees only the diff), report the unchanged `nuget.json` as a question - "is this app covered by a listed Offering?" - not as a certainty.
 - **`deps-ifacto-dependency-release-version-aligned`** · ⚠️ should-fix · conf 3
   - Every `iFacto Business Solutions NV` dependency in an `app.json` is pinned to a release version `<major>.<minor>.0.0`, and all of them - across every `app.json` in the repo (App, Test, ...) - carry the same version: raising one means raising all.
-  - _Detect:_ for each `app.json` the PR changes, take the dependencies with `publisher` `iFacto Business Solutions NV`, leaving out the repo's own apps (ids of any `app.json` in the same repo - e.g. Beliving's Test depends on `LEGIO` 1.0.0.0). Compare them with each other and with those in the repo's other `app.json` files (unchanged ones included, read from source). A finding when the diff introduces: 1. a version whose build or revision is not `0` (`28.4.202640.0`, `26.1.1234.0`), or 2. a version that differs from the other iFacto Business Solutions dependencies (one raised to `26.2.0.0` while the rest stay `26.1.0.0`, or App and Test out of step).
+  - _Detect:_ for each `app.json` the PR changes, take the dependencies with `publisher` `iFacto Business Solutions NV`, leaving out the repo's own apps (ids of any `app.json` in the same repo - e.g. the Test app depends on the App at 1.0.0.0). Compare them with each other and with those in the repo's other `app.json` files (unchanged ones included, read from source). A finding when the diff introduces: 1. a version whose build or revision is not `0` (`28.4.202640.0`, `26.1.1234.0`), or 2. a version that differs from the other iFacto Business Solutions dependencies (one raised to `26.2.0.0` while the rest stay `26.1.0.0`, or App and Test out of step).
 - **`deps-nuget-json-offerings-only`** · 🛑 blocking · conf 5
   - A customer repository's `nuget.json` lists only Offerings (Distri offering packages), never individual apps.
 - **`deps-nuget-offerings-in-updateappsourceapps`** · ⚠️ should-fix · conf 0
@@ -123,7 +123,7 @@ marked `pipeline: off` is not checked there, `pipeline: error` fails the PR buil
 - **`perm-setup-table-inherentpermissions-rx`** · ⚠️ should-fix · conf 4
   - Every setup (configuration/singleton) table declares `InherentPermissions = RX;`, in addition to its lines in both permission sets.
   - _Detect:_ Three findings, all detectable by reading the table's property block:
-- **`perm-tabledata-only`** · ⚠️ should-fix · conf 8
+- **`perm-tabledata-only`** · ⚠️ should-fix · conf 9
   - Permission sets grant `tabledata` permissions only; they do not list codeunits, pages, reports or other objects individually.
 ## security
 
@@ -210,7 +210,7 @@ sits in that vendor's feed block. The rule still fires for an individual iFacto 
 _rule: design-meth-takes-data-as-parameters · scope: global_
 
 ## Looks like
-A Meth that calls a finder codeunit and does `Get` on ledger entries while it runs, such as `Codeunit 50878 "ILE SetDuty Meth WWPTE"`.
+A Meth that calls a finder codeunit and does `Get` on ledger entries while it runs.
 
 ## Accepted because
 The Meth follows posted application entries from entry to entry. Collecting the whole chain first is possible, but needs extra temporary structures that cost more than they bring.
