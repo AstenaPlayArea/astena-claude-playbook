@@ -402,13 +402,13 @@ Test codeunit in Test/ exercising the new routine (happy path + the error path t
 ```
 
 ## dependencies-application-test-library
-_category: dependencies · severity: should-fix · confidence: 1 · scope: global · origin: Aerts commit ceafc3ff / gunter / 2026-10-19_
+_category: dependencies · severity: should-fix · confidence: 1 · scope: global · origin: customer repo, commit ceafc3ff / gunter / 2026-10-19_
 
 ### Rule
 A test app depends on Microsoft's `Application Test Library` (d852d5d2-a39d-4179-baeb-f99a19e32510), never on `Tests-TestLibraries` or on the separate libraries it replaces (`Library Assert`, `Any`, `Library Variable Storage`, `System Application Test Library`).
 
 ### Rationale
-The Application Test Library bundles Microsoft's test libraries into one dependency. Five separate entries in `app.json` must each be resolved, version-aligned and kept up to date; one entry cannot drift out of step. iFacto test apps converge on the single dependency (Aerts, 2026-10-19).
+The Application Test Library bundles Microsoft's test libraries into one dependency. Five separate entries in `app.json` must each be resolved, version-aligned and kept up to date; one entry cannot drift out of step. iFacto test apps converge on the single dependency (2026-10-19).
 
 **Detect:** an `app.json` whose `dependencies` contains `"name": "Tests-TestLibraries"` (id 5d86850b-0d76-4eca-bd7b-951ad998e997), or one of `Library Assert` (dd0be2ea-f733-4d65-bb34-a28f4624fb14), `Any` (e7320ebb-08b3-4406-b1ec-b4927d3e280b), `Library Variable Storage` (5095f467-0a01-4b99-99d1-9ff1237d286f), `System Application Test Library` (9856ae4f-d1a7-46ef-89bb-6ef056398228), when the diff adds or changes that entry.
 **Never a finding:** `Test Runner` (23de40a6-dfe8-4f80-80db-d70f83ce8caf), which stays a separate dependency; an `app.json` the diff does not touch; a production app (`App/`) that has none of these dependencies.
@@ -452,13 +452,13 @@ A test app never depends on Microsoft's `Tests-TestLibraries`: replace it with `
 ```
 
 ## deps-app-json-dependency-downloadable-from-nuget
-_category: dependencies · severity: blocking · confidence: 1 · scope: global · origin: Defrancq commit 8c4d816 (W1/App/app.json, "...Logistics Carrier" -> "...Carrie") / gunter / 2026-11-09_
+_category: dependencies · severity: blocking · confidence: 1 · scope: global · origin: customer repo, commit 8c4d816 (W1/App/app.json, "...Logistics Carrier" -> "...Carrie") / gunter / 2026-11-09_
 
 ### Rule
 Every dependency added or changed in `app.json` names the app exactly as it is published, so the build can download it from the feed in `nuget.json`: `id`, `name` and `publisher` match the app that `id` resolves to, and the package id built from them exists on that feed.
 
 ### Rationale
-The pipeline downloads dependencies from the feed in `nuget*.json` (`Types[].feeds[].feed`, e.g. `https://nuget.ifacto.be`) using package ids `<publisher>.<name>.<id>` with spaces and punctuation removed (`iFactoBusinessSolutionsNV.DistriSalesandPurchase.49512c33-…`; `NVisionCommerceSolutionsBV.Commerce365forMagento.6eeb7693-…` for the publisher "NVision Commerce Solutions B.V."). A misspelled name or publisher gives a package that does not exist: the first build fails at download in every consumer, and the cause is a one-letter difference that is hard to see in a diff and hard to find afterwards. Defrancq commit 8c4d816 changed `Distri Sales and Purchase Logistics Carrier` (id 8dd53d5c-…, repo LCSP) into `Distri Sales and Purchase Logistics Carrie`. `deps-app-json-dependency-needs-nuget-json` asks that the dependency is covered; this rule asks that it can actually be fetched.
+The pipeline downloads dependencies from the feed in `nuget*.json` (`Types[].feeds[].feed`, e.g. `https://nuget.ifacto.be`) using package ids `<publisher>.<name>.<id>` with spaces and punctuation removed (`iFactoBusinessSolutionsNV.DistriSalesandPurchase.49512c33-…`; `NVisionCommerceSolutionsBV.Commerce365forMagento.6eeb7693-…` for the publisher "NVision Commerce Solutions B.V."). A misspelled name or publisher gives a package that does not exist: the first build fails at download in every consumer, and the cause is a one-letter difference that is hard to see in a diff and hard to find afterwards. One commit in a customer repo changed `Distri Sales and Purchase Logistics Carrier` (id 8dd53d5c-…, repo LCSP) into `Distri Sales and Purchase Logistics Carrie`. `deps-app-json-dependency-needs-nuget-json` asks that the dependency is covered; this rule asks that it can actually be fetched.
 
 **Detect:** for each entry added or edited in the `dependencies` array of `app.json` (an unchanged entry is never checked):
 1. **Name check** (always possible when the dependency resolved in context): `name` and `publisher` equal the `name` and `publisher` in the `app.json` of the app that `id` resolves to (app index / dependency source, the bundle's "dependencies resolved" list). Any difference, one character or a case difference included, is a finding. An `id` that resolves to no app is a finding too, except for Microsoft apps.
@@ -505,7 +505,7 @@ Modified: App/app.json      (added dependency "Distri Logistics Carrier")
 ```
 
 ## deps-ifacto-dependency-release-version-aligned
-_category: dependencies · severity: should-fix · confidence: 3 · scope: global · origin: a customer PR (Beliving, FURN-2439) / gunter / 2026-11-24_
+_category: dependencies · severity: should-fix · confidence: 3 · scope: global · origin: a customer PR / gunter / 2026-11-24_
 
 ### Rule
 Every `iFacto Business Solutions NV` dependency in an `app.json` is pinned to a release version `<major>.<minor>.0.0`, and all of them - across every `app.json` in the repo (App, Test, ...) - carry the same version: raising one means raising all.
@@ -513,7 +513,7 @@ Every `iFacto Business Solutions NV` dependency in an `app.json` is pinned to a 
 ### Rationale
 iFacto Business Solutions apps ship as one release line. A dependency version is a minimum; a build-specific minimum (`28.4.202640.0`) on one app while the rest stay at `26.1.0.0` demands a newer release of that single app than of the suite it belongs to, so the environment has to run a mixed release or the install fails on that one app. A build number also ties the customer app to one specific build instead of any build of the release.
 
-**Detect:** for each `app.json` the PR changes, take the dependencies with `publisher` `iFacto Business Solutions NV`, leaving out the repo's own apps (ids of any `app.json` in the same repo - e.g. Beliving's Test depends on `LEGIO` 1.0.0.0). Compare them with each other and with those in the repo's other `app.json` files (unchanged ones included, read from source). A finding when the diff introduces:
+**Detect:** for each `app.json` the PR changes, take the dependencies with `publisher` `iFacto Business Solutions NV`, leaving out the repo's own apps (ids of any `app.json` in the same repo - e.g. the Test app depends on the App at 1.0.0.0). Compare them with each other and with those in the repo's other `app.json` files (unchanged ones included, read from source). A finding when the diff introduces:
 1. a version whose build or revision is not `0` (`28.4.202640.0`, `26.1.1234.0`), or
 2. a version that differs from the other iFacto Business Solutions dependencies (one raised to `26.2.0.0` while the rest stay `26.1.0.0`, or App and Test out of step).
 
@@ -857,7 +857,7 @@ statement that depends on one.
 ### Good / Bad
 ```al
 // Bad
-namespace Heytec.Sales.Items;
+namespace Contoso.Sales.Items;
 
 using Microsoft.Inventory.Item;
 
@@ -1013,7 +1013,7 @@ The tag makes the step one-time. Without it the step runs again on every deploym
 ### Good / Bad
 ```al
 // Bad
-procedure EnableConcurrentInvtPosting_VVVR1386()
+procedure EnableConcurrentInvtPosting()
 begin
     // No upgrade tag on purpose: idempotent by state.
     ENVIFeaturesMgt.EnableFeature(ConcurrentInvtPostingFeatureTok);
@@ -1021,7 +1021,7 @@ end;
 ```
 ```al
 // Good
-procedure EnableConcurrentInvtPosting_VVVR1386()
+procedure EnableConcurrentInvtPosting()
 begin
     if UpgradeTag.HasUpgradeTag(ConcurrentInvtPostingLbl) then
         exit;
@@ -1290,7 +1290,7 @@ table 50100 "Rental Setup"
 ```
 
 ## perm-tabledata-only
-_category: permissions · severity: should-fix · confidence: 8 · scope: global · origin: a customer PR, a customer PR / harvested / 2026-09-08_
+_category: permissions · severity: should-fix · confidence: 9 · scope: global · origin: a customer PR, a customer PR / harvested / 2026-09-08_
 
 ### Rule
 Permission sets grant `tabledata` permissions only; they do not list codeunits, pages, reports or other objects individually.
@@ -1500,7 +1500,7 @@ codeunit 50418 "ILoyaltyTier-Mock" implements ILoyaltyTier
 ```
 
 ## testing-exercise-production-code-not-a-copy
-_category: testing · severity: blocking · confidence: 1 · scope: global · origin: a customer PR (GW-548) / waldo / 2026-09-09_
+_category: testing · severity: blocking · confidence: 1 · scope: global · origin: a customer PR / waldo / 2026-09-09_
 
 ### Rule
 A test calls the production procedure it claims to cover. It never re-implements that logic in the test codeunit and asserts against the re-implementation.

@@ -1,8 +1,8 @@
 {
   "source": "CodeReview Nexus",
   "repo": "CodeReviewBrain",
-  "nexusCommit": "5005f864",
-  "exportedAt": "2026-12-30T23:40:23+00:00",
+  "nexusCommit": "ada7b069",
+  "exportedAt": "2027-01-01T08:38:40+00:00",
   "rules": 47,
   "exceptions": 16,
   "skipped": {
